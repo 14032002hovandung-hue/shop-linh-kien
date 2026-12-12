@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Linh Kiện Điện Tử Dũng - Cửa Hàng Linh Kiện Uy Tín</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --primary-color: #2563eb;
@@ -20,7 +21,7 @@
             --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -348,6 +349,7 @@
             color: var(--text-color);
             display: -webkit-box;
             -webkit-line-clamp: 2;
+            line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
@@ -358,6 +360,7 @@
             margin-bottom: 1rem;
             display: -webkit-box;
             -webkit-line-clamp: 2;
+            line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
@@ -412,8 +415,13 @@
             text-align: center;
         }
 
-        .btn-buy:hover {
+        .btn-buy:hover:not(:disabled) {
             background-color: var(--primary-dark);
+        }
+
+        .btn-buy:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
         }
 
         /* Admin Management View Styles */
@@ -472,7 +480,7 @@
         }
 
         .btn-sm {
-            padding: 0.3rem 0.6rem;
+            padding: 0.35rem 0.65rem;
             font-size: 0.8rem;
             border-radius: 4px;
             cursor: pointer;
@@ -491,6 +499,16 @@
             color: #991b1b;
         }
         .btn-delete:hover { background-color: #fecaca; }
+
+        .status-select {
+            padding: 0.35rem 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            outline: none;
+            cursor: pointer;
+        }
 
         /* Cart Drawer */
         .cart-drawer-overlay {
@@ -647,6 +665,8 @@
             padding: 1.5rem;
             background-color: #f8fafc;
             border-top: 1px solid var(--border-color);
+            max-height: 55vh;
+            overflow-y: auto;
         }
 
         .cart-total-row {
@@ -711,7 +731,8 @@
             transition: background 0.2s;
         }
 
-        .checkout-submit-btn:hover { background-color: #059669; }
+        .checkout-submit-btn:hover:not(:disabled) { background-color: #059669; }
+        .checkout-submit-btn:disabled { background-color: #94a3b8; cursor: not-allowed; }
 
         .zalo-checkout-btn {
             background-color: var(--zalo-color);
@@ -731,7 +752,8 @@
             gap: 0.5rem;
         }
 
-        .zalo-checkout-btn:hover { background-color: #0052cc; }
+        .zalo-checkout-btn:hover:not(:disabled) { background-color: #0052cc; }
+        .zalo-checkout-btn:disabled { background-color: #94a3b8; cursor: not-allowed; }
 
         /* Modals */
         .modal-overlay {
@@ -965,7 +987,7 @@
 
     <header>
         <div class="header-container">
-            <a href="#" class="logo">
+            <a href="#" class="logo" id="logoLink">
                 <i class="fa-solid fa-microchip"></i>
                 <span>Linh Kiện Điện Tử Dũng</span>
             </a>
@@ -985,7 +1007,7 @@
                 <button class="nav-tab-btn" data-tab="ordersAdmin" id="ordersAdminTabBtn" style="display: none;">
                     <i class="fa-solid fa-list-check"></i> Quản lý đơn hàng
                 </button>
-                <button class="history-btn" id="historyBtn" style="background:#f1f5f9; border:1px solid var(--border-color); color:#475569; padding:0.6rem 0.9rem; border-radius:9999px; cursor:pointer; font-weight:600; font-size:0.9rem; display:flex; align-items:center; gap:0.4rem;">
+                <button class="nav-tab-btn" id="historyBtn">
                     <i class="fa-solid fa-clock-rotate-left"></i> <span id="historyBtnText">Đơn hàng của tôi</span>
                 </button>
                 <button class="cart-btn" id="cartBtn">
@@ -993,33 +1015,25 @@
                     <span>Giỏ</span>
                     <span class="cart-badge" id="cartCount">0</span>
                 </button>
-                <div id="authHeaderArea" style="display: flex; align-items: center; gap: 0.5rem;">
-                    <button class="login-btn" id="loginBtn">
-                        <i class="fa-solid fa-user"></i>
-                        <span id="loginBtnText">Đăng nhập</span>
-                    </button>
-                </div>
+                <div id="authHeaderArea" style="display: flex; align-items: center; gap: 0.5rem;"></div>
             </div>
         </div>
     </header>
 
     <!-- STORE VIEW -->
     <div class="view-section active" id="storeView">
-        <!-- Category Filter Bar -->
         <div class="filter-container" id="filterContainer">
             <button class="filter-btn active" data-category="all">Tất cả</button>
             <button class="filter-btn" data-category="resistor_capacitor">Điện trở & Tụ điện</button>
             <button class="filter-btn" data-category="transistor_mosfet">Transistor & MOSFET</button>
-            <button class="filter-btn" data-category="diode_bridge">Diode & Cầu chỉnh lưu</button>
+            <button class="filter-btn" data-category="diode_bridge">Diode, Công suất & Đóng cắt</button>
             <button class="filter-btn" data-category="ic_mcu">IC & Vi điều khiển</button>
             <button class="filter-btn" data-category="sensor_module">Cảm biến & Phụ kiện</button>
         </div>
 
         <main class="main-container">
-            <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Danh Sách Linh Kiện (40 Sản Phẩm)</h2>
-            <div class="product-grid" id="productGrid">
-                <!-- Products will be rendered here by JS -->
-            </div>
+            <h2 class="section-title"><i class="fa-solid fa-bolt"></i> <span id="storeSectionTitle">Danh Sách Linh Kiện (60 Sản Phẩm)</span></h2>
+            <div class="product-grid" id="productGrid"></div>
         </main>
     </div>
 
@@ -1029,53 +1043,53 @@
             <h2 class="section-title"><i class="fa-solid fa-screwdriver-wrench"></i> Quản Lý Kho Linh Kiện (Dành cho Người bán)</h2>
             
             <div class="admin-layout">
-                <!-- Form Thêm / Sửa Sản Phẩm -->
                 <div class="admin-form-card">
                     <h3 id="formTitle" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary-color);">Thêm Linh Kiện Mới</h3>
                     <form id="productForm" style="display: flex; flex-direction: column; gap: 0.75rem;">
                         <input type="hidden" id="editOriginalId">
                         <div class="form-group">
-                            <label>Mã linh kiện (ID) *</label>
-                            <input type="text" id="prodId" required placeholder="VD: LK040">
+                            <label for="prodId">Mã linh kiện (ID) *</label>
+                            <input type="text" id="prodId" required placeholder="VD: LK061">
                         </div>
                         <div class="form-group">
-                            <label>Tên linh kiện *</label>
+                            <label for="prodName">Tên linh kiện *</label>
                             <input type="text" id="prodName" required placeholder="VD: Biến trở 10K">
                         </div>
                         <div class="form-group">
-                            <label>Danh mục *</label>
+                            <label for="prodCategory">Danh mục *</label>
                             <select id="prodCategory" required>
                                 <option value="resistor_capacitor">Điện trở & Tụ điện</option>
                                 <option value="transistor_mosfet">Transistor & MOSFET</option>
-                                <option value="diode_bridge">Diode & Cầu chỉnh lưu</option>
+                                <option value="diode_bridge">Diode, Công suất & Đóng cắt</option>
                                 <option value="ic_mcu">IC & Vi điều khiển</option>
                                 <option value="sensor_module">Cảm biến & Phụ kiện</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Đơn giá (VNĐ) *</label>
+                            <label for="prodPrice">Đơn giá (VNĐ) *</label>
                             <input type="number" id="prodPrice" required min="0" placeholder="15000">
                         </div>
                         <div class="form-group">
-                            <label>Tình trạng kho *</label>
+                            <label for="prodStock">Tình trạng kho *</label>
                             <select id="prodStock" required>
                                 <option value="true">Còn hàng</option>
                                 <option value="false">Hết hàng</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Link hình ảnh (URL)</label>
+                            <label for="prodImageUrl">Link hình ảnh (URL)</label>
                             <input type="url" id="prodImageUrl" placeholder="https://example.com/image.jpg">
                         </div>
                         <div class="form-group">
-                            <label>Hoặc chọn ảnh từ máy</label>
+                            <label for="prodImageFile">Hoặc chọn ảnh từ máy</label>
                             <input type="file" id="prodImageFile" accept="image/*">
-                            <div id="imagePreviewContainer" style="margin-top: 0.5rem; display: none;">
+                            <div id="imagePreviewContainer" style="margin-top: 0.5rem; display: none; align-items: center; gap: 0.75rem;">
                                 <img id="imagePreview" src="" alt="Xem trước" style="max-width: 100px; max-height: 100px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border-color);">
+                                <button type="button" class="btn-sm btn-delete" id="clearImageBtn">Xóa ảnh</button>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Thông số tóm tắt *</label>
+                            <label for="prodSummary">Thông số tóm tắt *</label>
                             <textarea id="prodSummary" rows="2" required placeholder="Mô tả ngắn gọn..."></textarea>
                         </div>
                         <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
@@ -1085,11 +1099,10 @@
                     </form>
                 </div>
 
-                <!-- Bảng danh sách & Khôi phục -->
                 <div class="admin-table-container">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
                         <h3 style="font-size: 1.1rem; font-weight: 700;">Danh Sách Sản Phẩm Hiện Tại</h3>
-                        <button class="btn-sm btn-delete" id="resetDefaultsBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-rotate-right"></i> Khôi phục danh sách mặc định (40 SP)</button>
+                        <button class="btn-sm btn-delete" id="resetDefaultsBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-rotate-right"></i> Khôi phục danh sách mặc định (60 SP)</button>
                     </div>
                     <table class="admin-table">
                         <thead>
@@ -1103,9 +1116,7 @@
                                 <th>Thao tác</th>
                             </tr>
                         </thead>
-                        <tbody id="adminTableBody">
-                            <!-- Admin table rows rendered by JS -->
-                        </tbody>
+                        <tbody id="adminTableBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -1129,9 +1140,7 @@
                             <th>Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody id="ordersAdminTableBody">
-                        <!-- Order rows rendered by JS -->
-                    </tbody>
+                    <tbody id="ordersAdminTableBody"></tbody>
                 </table>
             </div>
         </main>
@@ -1145,7 +1154,7 @@
                 <button class="modal-close" id="loginCloseBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
-                <div class="auth-tabs">
+                <div class="auth-tabs" id="authRoleTabs">
                     <button class="auth-tab-btn active" data-role="buyer" id="buyerTabBtn">Người mua</button>
                     <button class="auth-tab-btn" data-role="seller" id="sellerTabBtn">Người bán (Chủ cửa hàng)</button>
                 </div>
@@ -1166,15 +1175,15 @@
                     <form id="buyerAuthForm" style="display: flex; flex-direction: column; gap: 0.75rem;">
                         <input type="hidden" id="buyerAuthMode" value="login">
                         <div class="form-group" id="buyerNameGroup" style="display: none;">
-                            <label>Họ và tên</label>
+                            <label for="buyerRegName">Họ và tên</label>
                             <input type="text" id="buyerRegName" placeholder="Nguyễn Văn Người Mua">
                         </div>
                         <div class="form-group">
-                            <label>Email đăng nhập</label>
+                            <label for="buyerEmail">Email đăng nhập</label>
                             <input type="email" id="buyerEmail" required placeholder="buyer@shop.vn">
                         </div>
                         <div class="form-group">
-                            <label>Mật khẩu</label>
+                            <label for="buyerPassword">Mật khẩu</label>
                             <input type="password" id="buyerPassword" required placeholder="******">
                         </div>
                         <button type="submit" class="btn-buy" id="buyerSubmitBtn" style="margin-top: 0.5rem;">Đăng nhập Người mua</button>
@@ -1191,14 +1200,14 @@
 
                     <form id="sellerAuthForm" style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
                         <div class="form-group">
-                            <label>Email Quản trị</label>
+                            <label for="sellerEmail">Email Quản trị</label>
                             <input type="email" id="sellerEmail" required placeholder="seller@shop.vn">
                         </div>
                         <div class="form-group">
-                            <label>Mật khẩu Quản trị</label>
+                            <label for="sellerPassword">Mật khẩu Quản trị</label>
                             <input type="password" id="sellerPassword" required placeholder="******">
                         </div>
-                        <button type="submit" class="btn-buy" style="margin-top: 0.5rem; background-color: #0f172a;">Đăng nhập Người bán</button>
+                        <button type="submit" class="btn-buy" id="sellerSubmitBtn" style="margin-top: 0.5rem; background-color: #0f172a;">Đăng nhập Người bán</button>
                     </form>
                 </div>
             </div>
@@ -1216,9 +1225,7 @@
                 <h3 class="modal-title"><i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng Của Bạn</h3>
                 <button class="modal-close" id="closeCartBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="cart-body" id="cartBody">
-                <!-- Cart items rendered here -->
-            </div>
+            <div class="cart-body" id="cartBody"></div>
             <div class="cart-footer" id="cartFooter">
                 <div class="cart-total-row">
                     <span>Tổng tiền:</span>
@@ -1227,23 +1234,23 @@
                 <form class="checkout-form" id="checkoutForm">
                     <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-color); margin-bottom: 0.25rem;">Thông tin giao hàng</h4>
                     <div class="form-group">
-                        <label>Họ và tên *</label>
+                        <label for="orderName">Họ và tên *</label>
                         <input type="text" id="orderName" required placeholder="Nguyễn Văn A">
                     </div>
                     <div class="form-group">
-                        <label>Số điện thoại *</label>
+                        <label for="orderPhone">Số điện thoại *</label>
                         <input type="tel" id="orderPhone" required placeholder="0912345678">
                     </div>
                     <div class="form-group">
-                        <label>Địa chỉ nhận hàng *</label>
+                        <label for="orderAddress">Địa chỉ nhận hàng *</label>
                         <input type="text" id="orderAddress" required placeholder="Số 123, Đường ABC, TP.HCM">
                     </div>
                     <div class="form-group">
-                        <label>Ghi chú đơn hàng</label>
+                        <label for="orderNote">Ghi chú đơn hàng</label>
                         <textarea id="orderNote" rows="2" placeholder="Giao giờ hành chính..."></textarea>
                     </div>
-                    <button type="submit" class="checkout-submit-btn"><i class="fa-solid fa-check"></i> Xác nhận đặt hàng</button>
-                    <button type="button" class="zalo-checkout-btn" id="zaloCheckoutBtn"><i class="fa-brands fa-whatsapp"></i> <i class="fa-solid fa-comment-sms"></i> Copy đơn hàng & mở Zalo</button>
+                    <button type="submit" class="checkout-submit-btn" id="confirmOrderBtn"><i class="fa-solid fa-check"></i> Xác nhận đặt hàng</button>
+                    <button type="button" class="zalo-checkout-btn" id="zaloCheckoutBtn"><i class="fa-solid fa-comment-sms"></i> Copy đơn hàng & mở Zalo</button>
                 </form>
             </div>
         </div>
@@ -1256,9 +1263,7 @@
                 <h3 class="modal-title" id="modalTitle">Thông Số Kỹ Thuật</h3>
                 <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" id="modalBody">
-                <!-- Modal content loaded dynamically -->
-            </div>
+            <div class="modal-body" id="modalBody"></div>
             <div class="modal-footer">
                 <button class="btn-detail" id="modalCloseBtn">Đóng</button>
                 <button class="btn-buy" id="modalBuyBtn"><i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ</button>
@@ -1273,9 +1278,7 @@
                 <h3 class="modal-title" id="historyModalTitle"><i class="fa-solid fa-clock-rotate-left"></i> Đơn Hàng Của Tôi</h3>
                 <button class="modal-close" id="historyCloseBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" id="historyModalBody">
-                <!-- Order history rendered here -->
-            </div>
+            <div class="modal-body" id="historyModalBody"></div>
             <div class="modal-footer">
                 <button class="btn-detail" id="historyCloseAction">Đóng</button>
             </div>
@@ -1289,9 +1292,7 @@
                 <h3 class="modal-title" style="color: #065f46;"><i class="fa-solid fa-circle-check"></i> Đặt Hàng Thành Công!</h3>
                 <button class="modal-close" id="successCloseBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" id="successModalBody">
-                <!-- Success details rendered here -->
-            </div>
+            <div class="modal-body" id="successModalBody"></div>
             <div class="modal-footer">
                 <button class="btn-buy" id="successOkBtn">Tiếp tục mua sắm</button>
             </div>
@@ -1299,7 +1300,60 @@
     </div>
 
     <script>
-        // Danh sách 40 linh kiện điện tử phổ biến chia đều các danh mục
+        const SUPABASE_URL = 'https://aqalwhjimnwbwnskyrty.supabase.co/rest/v1/';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxYWx3aGppbW53Ynduc2t5cnR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODYyOTQsImV4cCI6MjExMjY2MjI5NH0.ejnrtYwcc1p66c_9Lh-Hyc1FpU35PjsjdqnZMM04vw4';
+
+        // createClient yêu cầu URL gốc của project (không có /rest/v1/)
+        const SUPABASE_PROJECT_URL = SUPABASE_URL.replace(/\/rest\/v1\/?$/, '');
+        const supabaseClient = window.supabase.createClient(SUPABASE_PROJECT_URL, SUPABASE_ANON_KEY);
+
+        // TODO: Đổi số Zalo thật của cửa hàng tại đây (ví dụ: '0912345678')
+        const SHOP_ZALO_PHONE = '0900000000';
+
+        const CATEGORY_NAMES = {
+            resistor_capacitor: 'Điện trở & Tụ điện',
+            transistor_mosfet: 'Transistor & MOSFET',
+            diode_bridge: 'Diode, Công suất & Đóng cắt',
+            ic_mcu: 'IC & Vi điều khiển',
+            sensor_module: 'Cảm biến & Phụ kiện'
+        };
+
+        const STATUS_COLORS = {
+            'Chờ xác nhận': 'background: #fef3c7; color: #92400e;',
+            'Đang giao': 'background: #e0f2fe; color: #0369a1;',
+            'Hoàn tất': 'background: #d1fae5; color: #065f46;'
+        };
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeParseJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        function safeSaveJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (err) {
+                console.warn('Lỗi ghi localStorage:', key, err);
+                return false;
+            }
+        }
+
+        // Danh sách 60 linh kiện điện tử mặc định
         const defaultProducts = [
             // --- 1. Điện trở & Tụ điện (resistor_capacitor) ---
             {
@@ -1400,7 +1454,7 @@
                 details: { 'Loại': 'NPN High Voltage', 'VCBO': '700V', 'IC': '12A', 'Vỏ': 'TO-3P' }
             },
 
-            // --- 3. Diode & Cầu chỉnh lưu (diode_bridge) ---
+            // --- 3. Diode, Công suất & Đóng cắt (diode_bridge) ---
             {
                 id: 'LK020', name: 'Diode nắn điện 1N4007 (Túi 10 con)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
                 summary: 'Dòng điện 1A, điện áp ngược 1000V, thông dụng nhất.',
@@ -1435,6 +1489,56 @@
                 id: 'LK026', name: 'Diode Zener ổn áp 12V 1W (Túi 5 con)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
                 summary: 'Ghim điện áp 12V cho các mạch điều khiển relay, driver.',
                 details: { 'Điện áp Zener': '12V', 'Công suất': '1W', 'Vỏ': 'DO-41' }
+            },
+            {
+                id: 'LK041', name: 'IGBT 20N60 20A 600V', category: 'diode_bridge', price: 22000, inStock: true, image: '',
+                summary: 'IGBT đóng cắt công suất trung bình, dùng cho nguồn xung & inverter.',
+                details: { 'Dòng IC': '20A', 'Điện áp VCES': '600V', 'Vỏ': 'TO-220 / TO-247' }
+            },
+            {
+                id: 'LK042', name: 'IGBT H20R1203 20A 1200V', category: 'diode_bridge', price: 28000, inStock: true, image: '',
+                summary: 'IGBT chịu áp cao 1200V chuyên dùng sửa chữa bếp từ, nồi cơm IH.',
+                details: { 'Dòng IC': '20A', 'Điện áp VCES': '1200V', 'Vỏ': 'TO-247', 'Ứng dụng': 'Bếp từ / IH' }
+            },
+            {
+                id: 'LK043', name: 'Triac BT136 4A 600V', category: 'diode_bridge', price: 6000, inStock: true, image: '',
+                summary: 'Triac điều khiển tải xoay chiều AC như quạt, đèn, mạch dimmer.',
+                details: { 'Dòng IT(RMS)': '4A', 'Điện áp VDRM': '600V', 'Vỏ': 'TO-126 / TO-220' }
+            },
+            {
+                id: 'LK044', name: 'Triac BTA16 16A 600V', category: 'diode_bridge', price: 14000, inStock: true, image: '',
+                summary: 'Triac cách ly công suất lớn 16A cho bộ điều tốc, mạch gia nhiệt AC.',
+                details: { 'Dòng IT(RMS)': '16A', 'Điện áp VDRM': '600V', 'Vỏ': 'TO-220AB' }
+            },
+            {
+                id: 'LK045', name: 'Opto Triac MOC3021 (Non-Zero Cross)', category: 'diode_bridge', price: 7000, inStock: true, image: '',
+                summary: 'Opto điều khiển Triac ngõ ra không điểm 0, phù hợp mạch điều khiển pha.',
+                details: { 'Loại': 'Random / Non-Zero Cross', 'VDRM': '400V', 'Vỏ': 'DIP-6' }
+            },
+            {
+                id: 'LK046', name: 'Opto Triac MOC3063 (Zero Cross 600V)', category: 'diode_bridge', price: 8000, inStock: true, image: '',
+                summary: 'Opto cách ly kích Triac qua điểm 0, giảm xung nhiễu đóng cắt tải AC.',
+                details: { 'Loại': 'Zero-Cross', 'VDRM': '600V', 'Vỏ': 'DIP-6' }
+            },
+            {
+                id: 'LK047', name: 'Cầu diode KBPC2510 (25A 1000V)', category: 'diode_bridge', price: 22000, inStock: true, image: '',
+                summary: 'Cầu chỉnh lưu 25A vỏ nhôm tản nhiệt tốt cho bộ nguồn & sạc.',
+                details: { 'Dòng IO': '25A', 'VRRM': '1000V', 'Vỏ': 'KBPC vuông' }
+            },
+            {
+                id: 'LK048', name: 'Cầu diode KBPC5010 bản heavy duty (50A)', category: 'diode_bridge', price: 38000, inStock: true, image: '',
+                summary: 'Cầu chỉnh lưu 50A 1000V chịu dòng lớn, chân cắm/bắt vít chắc chắn.',
+                details: { 'Dòng IO': '50A', 'VRRM': '1000V', 'Vỏ': 'Kim loại tản nhiệt' }
+            },
+            {
+                id: 'LK049', name: 'Varistor chống sét 10D471 (470V)', category: 'diode_bridge', price: 3000, inStock: true, image: '',
+                summary: 'Biến trở oxit kim loại dập xung quá áp, bảo vệ ngõ vào nguồn AC.',
+                details: { 'Mã': '10D471', 'Điện áp varistor': '470V', 'Đường kính': '10mm' }
+            },
+            {
+                id: 'LK050', name: 'Varistor chống sét 14D471 (470V)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
+                summary: 'Varistor 14mm hấp thụ xung đột biến lớn hơn cho nguồn thiết bị điện.',
+                details: { 'Mã': '14D471', 'Điện áp varistor': '470V', 'Đường kính': '14mm' }
             },
 
             // --- 4. IC & Vi điều khiển (ic_mcu) ---
@@ -1509,39 +1613,128 @@
                 id: 'LK040', name: 'Hộp nhựa thông hàn mạch tinh khiết', category: 'sensor_module', price: 10000, inStock: true, image: '',
                 summary: 'Hỗ trợ làm sạch bề mặt đồng, giúp mối hàn sáng bóng.',
                 details: { 'Trọng lượng': '20g', 'Ứng dụng': 'Tẩy oxy hóa mối hàn điện tử' }
+            },
+
+            // --- 6. Bổ sung IC nguồn, IC số, Cảm biến & Phụ kiện (LK051 - LK060) ---
+            {
+                id: 'LK051', name: 'IC nguồn xung PWM UC3842 DIP-8', category: 'ic_mcu', price: 8000, inStock: true, image: '',
+                summary: 'IC điều khiển PWM chế độ dòng điện cho nguồn xung flyback, sạc xe điện.',
+                details: { 'Tần số tối đa': '500 kHz', 'Điện áp hoạt động': '12V - 28V', 'Vỏ': 'DIP-8' }
+            },
+            {
+                id: 'LK052', name: 'IC ổn áp tham chiếu TL431 TO-92 (Túi 10 con)', category: 'ic_mcu', price: 8000, inStock: true, image: '',
+                summary: 'IC Shunt Regulator chính xác cao, chuyên dùng hồi tiếp nguồn xung.',
+                details: { 'Điện áp tham chiếu': '2.5V ±1%', 'Dải điều chỉnh': '2.5V - 36V', 'Vỏ': 'TO-92' }
+            },
+            {
+                id: 'LK053', name: 'IC ghi dịch mở rộng ngõ ra 74HC595 DIP-16', category: 'ic_mcu', price: 7000, inStock: true, image: '',
+                summary: 'IC dịch bit 8-bit nối tiếp sang song song, điều khiển LED 7 đoạn & ma trận.',
+                details: { 'Loại': '8-bit Shift Register', 'Điện áp': '2V - 6V', 'Vỏ': 'DIP-16' }
+            },
+            {
+                id: 'LK054', name: 'IC đệm công suất 7 kênh ULN2003A DIP-16', category: 'ic_mcu', price: 8000, inStock: true, image: '',
+                summary: '7 cặp transistor Darlington chịu dòng 500mA/kênh để kích relay, motor bước.',
+                details: { 'Số kênh': '7 kênh NPN Darlington', 'Dòng tối đa': '500mA/kênh', 'Điện áp tải': '50V', 'Vỏ': 'DIP-16' }
+            },
+            {
+                id: 'LK055', name: 'Module hạ áp DC-DC LM2596 3A', category: 'ic_mcu', price: 22000, inStock: true, image: '',
+                summary: 'Mạch giảm áp Buck DC-DC có biến trở tinh chỉnh áp ngõ ra tiện lợi.',
+                details: { 'Ngõ vào': '4V - 40V DC', 'Ngõ ra': '1.25V - 35V DC', 'Dòng tối đa': '3A' }
+            },
+            {
+                id: 'LK056', name: 'Module sạc pin 18650 TP4056 Type-C có bảo vệ', category: 'ic_mcu', price: 12000, inStock: true, image: '',
+                summary: 'Mạch sạc pin Lithium 3.7V dòng 1A tích hợp IC bảo vệ quá xả, ngắn mạch.',
+                details: { 'Ngõ vào': '5V USB Type-C', 'Điện áp ngắt sạc': '4.2V', 'Dòng sạc': '1A' }
+            },
+            {
+                id: 'LK057', name: 'Cảm biến ánh sáng quang trở LDR 5mm (Túi 10 con)', category: 'sensor_module', price: 7000, inStock: true, image: '',
+                summary: 'Điện trở thay đổi theo cường độ ánh sáng cho mạch đèn tự động bật/tắt.',
+                details: { 'Mã phổ biến': 'GL5528', 'Đường kính': '5mm', 'Số lượng': '10 con' }
+            },
+            {
+                id: 'LK058', name: 'Domino cầu đấu dây 2P bước 5.08mm (Túi 10 cái)', category: 'sensor_module', price: 15000, inStock: true, image: '',
+                summary: 'Cầu đấu dây vặn vít bắt mạch PCB chắc chắn, dễ tháo lắp dây nguồn.',
+                details: { 'Số chân': '2P (5.08mm)', 'Dòng định mức': '10A - 15A', 'Số lượng': '10 cái' }
+            },
+            {
+                id: 'LK059', name: 'Đế cắm IC 8 chân DIP-8 (Túi 10 cái)', category: 'sensor_module', price: 8000, inStock: true, image: '',
+                summary: 'Đế hàn mạch giúp tháo lắp và thay thế nhanh IC NE555, LM358, UC3842.',
+                details: { 'Số chân': '8 chân', 'Bước chân': '2.54mm', 'Số lượng': '10 cái' }
+            },
+            {
+                id: 'LK060', name: 'Túi ống gen co nhiệt cách điện nhiều size', category: 'sensor_module', price: 18000, inStock: true, image: '',
+                summary: 'Ống co nhiệt bọc mối nối dây điện an toàn, chống chập và ẩm.',
+                details: { 'Tỷ lệ co': '2:1', 'Kích thước': '1.5mm - 10mm', 'Nhiệt độ co': '70°C - 110°C' }
             }
         ];
 
-        // Quản lý dữ liệu sản phẩm trong localStorage
-        let products = JSON.parse(localStorage.getItem('dung_linhkien_products'));
-        if (!products || products.length === 0) {
-            products = JSON.parse(JSON.stringify(defaultProducts));
-            localStorage.setItem('dung_linhkien_products', JSON.stringify(products));
+        // Chuẩn hóa mapping giữa JS object và bảng public.products trên Supabase
+        function mapProductFromDB(row) {
+            return {
+                id: row.id,
+                name: row.name,
+                category: row.category,
+                price: Number(row.price) || 0,
+                inStock: row.in_stock !== undefined ? Boolean(row.in_stock) : Boolean(row.inStock ?? true),
+                image: row.image || '',
+                summary: row.summary || '',
+                details: row.details || { 'Mô tả': row.summary || '' }
+            };
         }
 
-        // Quản lý tài khoản người dùng trong localStorage
-        let users = JSON.parse(localStorage.getItem('dung_linhkien_users'));
-        if (!users || users.length === 0) {
-            users = [
-                { email: 'buyer@shop.vn', password: '123456', role: 'buyer', name: 'Nguyễn Văn Người Mua' },
-                { email: 'seller@shop.vn', password: '123456', role: 'seller', name: 'Dũng (Chủ Cửa Hàng)' }
-            ];
-            localStorage.setItem('dung_linhkien_users', JSON.stringify(users));
+        function mapProductToDB(p) {
+            return {
+                id: p.id,
+                name: p.name,
+                category: p.category,
+                price: Number(p.price) || 0,
+                in_stock: Boolean(p.inStock),
+                image: p.image || '',
+                summary: p.summary || '',
+                details: p.details || { 'Mô tả': p.summary || '' }
+            };
         }
 
-        let currentUser = JSON.parse(localStorage.getItem('dung_linhkien_current_user')) || null;
-        let cart = JSON.parse(localStorage.getItem('dung_linhkien_cart')) || [];
+        function mapOrderFromDB(row) {
+            return {
+                id: row.id,
+                code: row.code,
+                date: row.created_at
+                    ? new Date(row.created_at).toLocaleString('vi-VN')
+                    : (row.date || ''),
+                customer: row.customer || {
+                    name: row.customer_name || '',
+                    phone: row.customer_phone || '',
+                    address: row.customer_address || '',
+                    note: row.customer_note || ''
+                },
+                userId: row.user_id || null,
+                buyerEmail: row.buyer_email || null,
+                items: Array.isArray(row.items) ? row.items : [],
+                total: Number(row.total) || 0,
+                status: row.status || 'Chờ xác nhận'
+            };
+        }
+
+        let products = [];
+        let currentUser = null;
+        let cart = safeParseJSON('dung_linhkien_cart', []);
+        if (!Array.isArray(cart)) cart = [];
+
         let currentCategory = 'all';
         let currentSearchKeyword = '';
         let selectedProductForModal = null;
         let isEditing = false;
         let currentCompressedImage = '';
 
+        // DOM Elements
         const productGrid = document.getElementById('productGrid');
+        const storeSectionTitle = document.getElementById('storeSectionTitle');
         const searchInput = document.getElementById('searchInput');
         const searchBarContainer = document.getElementById('searchBarContainer');
         const cartCountSpan = document.getElementById('cartCount');
         const filterContainer = document.getElementById('filterContainer');
+        const logoLink = document.getElementById('logoLink');
 
         // Tabs
         const storeView = document.getElementById('storeView');
@@ -1553,8 +1746,7 @@
 
         // Login & Auth Elements
         const authHeaderArea = document.getElementById('authHeaderArea');
-        const loginBtn = document.getElementById('loginBtn');
-        const loginBtnText = document.getElementById('loginBtnText');
+        const authRoleTabs = document.getElementById('authRoleTabs');
         const loginModal = document.getElementById('loginModal');
         const loginCloseBtn = document.getElementById('loginCloseBtn');
         const buyerTabBtn = document.getElementById('buyerTabBtn');
@@ -1574,6 +1766,7 @@
         const sellerAuthForm = document.getElementById('sellerAuthForm');
         const sellerEmail = document.getElementById('sellerEmail');
         const sellerPassword = document.getElementById('sellerPassword');
+        const sellerSubmitBtn = document.getElementById('sellerSubmitBtn');
         const quickFillSeller = document.getElementById('quickFillSeller');
         const loggedInFooter = document.getElementById('loggedInFooter');
         const loggedInUserInfo = document.getElementById('loggedInUserInfo');
@@ -1591,6 +1784,7 @@
         const prodImageFileInput = document.getElementById('prodImageFile');
         const imagePreview = document.getElementById('imagePreview');
         const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const clearImageBtn = document.getElementById('clearImageBtn');
         const prodSummaryInput = document.getElementById('prodSummary');
         const editOriginalIdInput = document.getElementById('editOriginalId');
         const saveProdBtn = document.getElementById('saveProdBtn');
@@ -1604,8 +1798,10 @@
         const cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
         const closeCartBtn = document.getElementById('closeCartBtn');
         const cartBody = document.getElementById('cartBody');
+        const cartFooter = document.getElementById('cartFooter');
         const cartTotalPrice = document.getElementById('cartTotalPrice');
         const checkoutForm = document.getElementById('checkoutForm');
+        const confirmOrderBtn = document.getElementById('confirmOrderBtn');
         const zaloCheckoutBtn = document.getElementById('zaloCheckoutBtn');
 
         // Modal Elements
@@ -1618,6 +1814,7 @@
 
         // History Modal Elements
         const historyBtn = document.getElementById('historyBtn');
+        const historyBtnText = document.getElementById('historyBtnText');
         const historyModal = document.getElementById('historyModal');
         const historyCloseBtn = document.getElementById('historyCloseBtn');
         const historyCloseAction = document.getElementById('historyCloseAction');
@@ -1630,25 +1827,79 @@
         const successModalBody = document.getElementById('successModalBody');
         const successOkBtn = document.getElementById('successOkBtn');
 
-        // Kiểm tra phân quyền Người bán
+        // ==========================================
+        // 1. SUPABASE AUTH & PROFILES
+        // ==========================================
+        async function fetchOrCreateProfile(user, fallbackName = '', fallbackRole = 'buyer') {
+            if (!user) return null;
+
+            const { data: existingProfile, error: selectErr } = await supabaseClient
+                .from('profiles')
+                .select('id, email, full_name, role')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (selectErr) {
+                console.warn('Lỗi đọc bảng profiles:', selectErr);
+            }
+
+            if (existingProfile) {
+                return {
+                    id: existingProfile.id,
+                    email: existingProfile.email || user.email,
+                    name: existingProfile.full_name || user.user_metadata?.full_name || user.email,
+                    role: existingProfile.role || 'buyer'
+                };
+            }
+
+            const newProfile = {
+                id: user.id,
+                email: user.email,
+                full_name: fallbackName || user.user_metadata?.full_name || user.email.split('@')[0],
+                role: fallbackRole || user.user_metadata?.role || 'buyer'
+            };
+
+            const { data: insertedProfile, error: upsertErr } = await supabaseClient
+                .from('profiles')
+                .upsert(newProfile, { onConflict: 'id' })
+                .select('id, email, full_name, role')
+                .maybeSingle();
+
+            if (upsertErr) {
+                console.warn('Không thể ghi bảng profiles:', upsertErr);
+                return {
+                    id: newProfile.id,
+                    email: newProfile.email,
+                    name: newProfile.full_name,
+                    role: newProfile.role
+                };
+            }
+
+            return {
+                id: insertedProfile.id,
+                email: insertedProfile.email,
+                name: insertedProfile.full_name,
+                role: insertedProfile.role
+            };
+        }
+
         function checkSellerAuth() {
             if (!currentUser || currentUser.role !== 'seller') {
                 alert('Tính năng này chỉ dành cho tài khoản Người bán. Vui lòng đăng nhập tài khoản Người bán!');
+                openLoginModal();
                 sellerTabBtn.click();
-                loginBtn.click();
                 return false;
             }
             return true;
         }
 
-        // Cập nhật giao diện header theo trạng thái đăng nhập & vai trò
         function updateAuthUI() {
             if (currentUser) {
                 const roleText = currentUser.role === 'seller' ? 'Người bán' : 'Người mua';
                 authHeaderArea.innerHTML = `
                     <div class="user-role-badge">
                         <i class="fa-solid fa-user-check"></i>
-                        <span>${currentUser.name} (${roleText})</span>
+                        <span>${escapeHtml(currentUser.name)} (${roleText})</span>
                     </div>
                     <button class="btn-sm btn-delete" id="headerLogoutBtn" title="Đăng xuất" style="padding: 0.5rem 0.75rem;"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
                 `;
@@ -1657,11 +1908,11 @@
                 if (currentUser.role === 'seller') {
                     adminTabBtn.style.display = 'flex';
                     ordersAdminTabBtn.style.display = 'flex';
-                    document.getElementById('historyBtnText').textContent = 'Quản lý đơn hàng';
+                    historyBtnText.textContent = 'Quản lý đơn hàng';
                 } else {
                     adminTabBtn.style.display = 'none';
                     ordersAdminTabBtn.style.display = 'none';
-                    document.getElementById('historyBtnText').textContent = 'Đơn hàng của tôi';
+                    historyBtnText.textContent = 'Đơn hàng của tôi';
                 }
             } else {
                 authHeaderArea.innerHTML = `
@@ -1674,7 +1925,7 @@
 
                 adminTabBtn.style.display = 'none';
                 ordersAdminTabBtn.style.display = 'none';
-                document.getElementById('historyBtnText').textContent = 'Đơn hàng của tôi';
+                historyBtnText.textContent = 'Đơn hàng của tôi';
 
                 if (adminView.classList.contains('active') || ordersAdminView.classList.contains('active')) {
                     storeTabBtn.click();
@@ -1684,20 +1935,19 @@
 
         function openLoginModal() {
             if (currentUser) {
-                loggedInUserInfo.innerHTML = `Xin chào, <strong>${currentUser.name}</strong> (${currentUser.role === 'seller' ? 'Người bán' : 'Người mua'})`;
+                const roleLabel = currentUser.role === 'seller' ? 'Người bán' : 'Người mua';
+                loggedInUserInfo.innerHTML = `Xin chào, <strong>${escapeHtml(currentUser.name)}</strong> (${roleLabel})`;
                 loggedInFooter.style.display = 'flex';
                 buyerSection.style.display = 'none';
                 sellerSection.style.display = 'none';
-                document.querySelector('.auth-tabs').style.display = 'none';
+                authRoleTabs.style.display = 'none';
             } else {
                 loggedInFooter.style.display = 'none';
-                document.querySelector('.auth-tabs').style.display = 'flex';
+                authRoleTabs.style.display = 'flex';
                 buyerTabBtn.click();
             }
             loginModal.classList.add('open');
         }
-
-        loginBtn.addEventListener('click', openLoginModal);
 
         loginCloseBtn.addEventListener('click', () => loginModal.classList.remove('open'));
         loginModal.addEventListener('click', (e) => {
@@ -1745,67 +1995,120 @@
             sellerPassword.value = '123456';
         });
 
-        buyerAuthForm.addEventListener('submit', (e) => {
+        buyerAuthForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const mode = buyerAuthMode.value;
             const email = buyerEmail.value.trim().toLowerCase();
             const password = buyerPassword.value.trim();
 
-            if (mode === 'register') {
-                const name = buyerRegName.value.trim();
-                if (!name) {
-                    alert('Vui lòng nhập họ tên!');
-                    return;
-                }
-                const existing = users.find(u => u.email === email);
-                if (existing) {
-                    alert('Email này đã được đăng ký!');
-                    return;
-                }
-                const newUser = { email, password, role: 'buyer', name };
-                users.push(newUser);
-                localStorage.setItem('dung_linhkien_users', JSON.stringify(users));
-                alert('Đăng ký tài khoản thành công! Đang tự động đăng nhập...');
-                currentUser = newUser;
-            } else {
-                const found = users.find(u => u.email === email && u.password === password && u.role === 'buyer');
-                if (!found) {
-                    alert('Email hoặc mật khẩu người mua không chính xác!');
-                    return;
-                }
-                currentUser = found;
-            }
+            buyerSubmitBtn.disabled = true;
+            const oldBtnText = buyerSubmitBtn.textContent;
+            buyerSubmitBtn.textContent = 'Đang xử lý...';
 
-            localStorage.setItem('dung_linhkien_current_user', JSON.stringify(currentUser));
-            updateAuthUI();
-            loginModal.classList.remove('open');
-            buyerAuthForm.reset();
-            alert(`Đăng nhập thành công với tư cách Người mua: ${currentUser.name}`);
+            try {
+                if (mode === 'register') {
+                    const name = buyerRegName.value.trim();
+                    if (!name) {
+                        alert('Vui lòng nhập họ tên!');
+                        return;
+                    }
+                    if (password.length < 6) {
+                        alert('Mật khẩu Supabase cần tối thiểu 6 ký tự!');
+                        return;
+                    }
+
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { full_name: name, role: 'buyer' }
+                        }
+                    });
+
+                    if (error) {
+                        alert('Đăng ký thất bại: ' + error.message);
+                        return;
+                    }
+
+                    if (data.user) {
+                        const profile = await fetchOrCreateProfile(data.user, name, 'buyer');
+                        if (data.session) {
+                            currentUser = profile;
+                            updateAuthUI();
+                            loginModal.classList.remove('open');
+                            buyerAuthForm.reset();
+                            buyerLoginSubBtn.click();
+                            alert(`Đăng ký & đăng nhập thành công: ${currentUser.name}`);
+                        } else {
+                            alert('Đăng ký thành công! Vui lòng kiểm tra email để xác nhận tài khoản rồi đăng nhập.');
+                            buyerLoginSubBtn.click();
+                        }
+                    }
+                } else {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) {
+                        alert('Đăng nhập thất bại: ' + error.message);
+                        return;
+                    }
+
+                    const profile = await fetchOrCreateProfile(data.user);
+                    if (profile.role !== 'buyer') {
+                        await supabaseClient.auth.signOut();
+                        alert('Tài khoản này có vai trò Người bán. Vui lòng chuyển sang tab "Người bán (Chủ cửa hàng)" để đăng nhập!');
+                        sellerTabBtn.click();
+                        return;
+                    }
+
+                    currentUser = profile;
+                    updateAuthUI();
+                    loginModal.classList.remove('open');
+                    buyerAuthForm.reset();
+                    alert(`Đăng nhập thành công với tư cách Người mua: ${currentUser.name}`);
+                }
+            } finally {
+                buyerSubmitBtn.disabled = false;
+                buyerSubmitBtn.textContent = oldBtnText;
+            }
         });
 
-        sellerAuthForm.addEventListener('submit', (e) => {
+        sellerAuthForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = sellerEmail.value.trim().toLowerCase();
             const password = sellerPassword.value.trim();
 
-            const found = users.find(u => u.email === email && u.password === password && u.role === 'seller');
-            if (!found) {
-                alert('Email hoặc mật khẩu Quản trị (Người bán) không chính xác!');
-                return;
-            }
+            sellerSubmitBtn.disabled = true;
+            const oldBtnText = sellerSubmitBtn.textContent;
+            sellerSubmitBtn.textContent = 'Đang xác thực...';
 
-            currentUser = found;
-            localStorage.setItem('dung_linhkien_current_user', JSON.stringify(currentUser));
-            updateAuthUI();
-            loginModal.classList.remove('open');
-            sellerAuthForm.reset();
-            alert(`Đăng nhập thành công với tư cách Người bán: ${currentUser.name}`);
-            adminTabBtn.click();
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) {
+                    alert('Đăng nhập Người bán thất bại: ' + error.message);
+                    return;
+                }
+
+                const profile = await fetchOrCreateProfile(data.user);
+                if (!profile || profile.role !== 'seller') {
+                    await supabaseClient.auth.signOut();
+                    alert('Tài khoản này không có quyền Quản trị (role = seller) trong bảng public.profiles!');
+                    return;
+                }
+
+                currentUser = profile;
+                updateAuthUI();
+                loginModal.classList.remove('open');
+                sellerAuthForm.reset();
+                alert(`Đăng nhập thành công với tư cách Người bán: ${currentUser.name}`);
+                adminTabBtn.click();
+            } finally {
+                sellerSubmitBtn.disabled = false;
+                sellerSubmitBtn.textContent = oldBtnText;
+            }
         });
 
-        function handleLogout() {
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
             currentUser = null;
-            localStorage.removeItem('dung_linhkien_current_user');
             updateAuthUI();
             loginModal.classList.remove('open');
             alert('Đã đăng xuất thành công!');
@@ -1813,7 +2116,9 @@
 
         logoutBtn.addEventListener('click', handleLogout);
 
-        // Hàm nén ảnh bằng HTML5 Canvas
+        // ==========================================
+        // 2. XỬ LÝ ẢNH & SVG FALLBACK
+        // ==========================================
         function compressImage(file, callback) {
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -1849,18 +2154,41 @@
             reader.readAsDataURL(file);
         }
 
+        function setImagePreview(src) {
+            if (src) {
+                imagePreview.src = src;
+                imagePreviewContainer.style.display = 'flex';
+            } else {
+                imagePreview.src = '';
+                imagePreviewContainer.style.display = 'none';
+            }
+        }
+
         prodImageFileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
                 compressImage(file, (dataUrl) => {
                     currentCompressedImage = dataUrl;
-                    imagePreview.src = dataUrl;
-                    imagePreviewContainer.style.display = 'block';
+                    prodImageUrlInput.value = '';
+                    setImagePreview(dataUrl);
                 });
             }
         });
 
-        // SVG minh họa theo danh mục
+        prodImageUrlInput.addEventListener('input', () => {
+            const url = prodImageUrlInput.value.trim();
+            currentCompressedImage = '';
+            prodImageFileInput.value = '';
+            setImagePreview(url);
+        });
+
+        clearImageBtn.addEventListener('click', () => {
+            currentCompressedImage = '';
+            prodImageUrlInput.value = '';
+            prodImageFileInput.value = '';
+            setImagePreview('');
+        });
+
         function getCategorySVG(category) {
             switch (category) {
                 case 'resistor_capacitor':
@@ -1914,60 +2242,104 @@
             }
         }
 
-        function getProductImageHTML(product) {
-            const imgSrc = product.image || '';
-            if (imgSrc) {
-                return `<img src="${imgSrc}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.parentNode.innerHTML=getCategorySVG('${product.category}');">`;
-            } else {
-                return getCategorySVG(product.category);
+        function handleImgError(imgEl) {
+            imgEl.onerror = null;
+            const cat = imgEl.getAttribute('data-category') || '';
+            const wrapper = imgEl.parentNode;
+            if (wrapper) {
+                wrapper.innerHTML = getCategorySVG(cat);
             }
         }
 
-        function saveProductsToStorage() {
-            localStorage.setItem('dung_linhkien_products', JSON.stringify(products));
+        function getProductImageHTML(product, imgClass = '') {
+            const imgSrc = product.image || '';
+            if (imgSrc) {
+                return `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name)}" class="${imgClass}" data-category="${escapeHtml(product.category)}" onerror="handleImgError(this)">`;
+            }
+            return getCategorySVG(product.category);
+        }
+
+        // ==========================================
+        // 3. ĐỒNG BỘ SẢN PHẨM VỚI PUBLIC.PRODUCTS
+        // ==========================================
+        async function loadProducts() {
+            productGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 3rem;">Đang tải danh sách linh kiện từ Supabase...</p>';
+
+            const { data, error } = await supabaseClient
+                .from('products')
+                .select('*')
+                .order('id', { ascending: true });
+
+            if (error) {
+                console.error('Lỗi tải bảng products:', error);
+                products = JSON.parse(JSON.stringify(defaultProducts));
+                renderProducts();
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                const seedRows = defaultProducts.map(mapProductToDB);
+                const { data: seededData, error: seedError } = await supabaseClient
+                    .from('products')
+                    .upsert(seedRows, { onConflict: 'id' })
+                    .select();
+
+                if (seedError) {
+                    console.warn('Bảng products trống và chưa nạp được dữ liệu mẫu lên Supabase (kiểm tra RLS):', seedError);
+                    products = JSON.parse(JSON.stringify(defaultProducts));
+                } else {
+                    products = (seededData || seedRows).map(mapProductFromDB);
+                }
+            } else {
+                products = data.map(mapProductFromDB);
+            }
+
+            renderProducts();
+            if (adminView.classList.contains('active')) {
+                renderAdminTable();
+            }
         }
 
         // Chuyển Tab
+        function switchTab(tab) {
+            storeTabBtn.classList.toggle('active', tab === 'store');
+            adminTabBtn.classList.toggle('active', tab === 'admin');
+            ordersAdminTabBtn.classList.toggle('active', tab === 'ordersAdmin');
+
+            storeView.classList.toggle('active', tab === 'store');
+            adminView.classList.toggle('active', tab === 'admin');
+            ordersAdminView.classList.toggle('active', tab === 'ordersAdmin');
+
+            const isStore = tab === 'store';
+            searchBarContainer.style.display = isStore ? 'flex' : 'none';
+            filterContainer.style.display = isStore ? 'flex' : 'none';
+        }
+
+        logoLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            storeTabBtn.click();
+        });
+
         storeTabBtn.addEventListener('click', () => {
-            storeTabBtn.classList.add('active');
-            adminTabBtn.classList.remove('active');
-            ordersAdminTabBtn.classList.remove('active');
-            storeView.classList.add('active');
-            adminView.classList.remove('active');
-            ordersAdminView.classList.remove('active');
-            searchBarContainer.style.display = 'flex';
-            filterContainer.style.display = 'flex';
+            switchTab('store');
             renderProducts();
         });
 
-        adminTabBtn.addEventListener('click', () => {
+        adminTabBtn.addEventListener('click', async () => {
             if (!checkSellerAuth()) return;
-            adminTabBtn.classList.add('active');
-            storeTabBtn.classList.remove('active');
-            ordersAdminTabBtn.classList.remove('active');
-            adminView.classList.add('active');
-            storeView.classList.remove('active');
-            ordersAdminView.classList.remove('active');
-            searchBarContainer.style.display = 'none';
-            filterContainer.style.display = 'none';
+            switchTab('admin');
+            await loadProducts();
             renderAdminTable();
         });
 
-        ordersAdminTabBtn.addEventListener('click', () => {
+        ordersAdminTabBtn.addEventListener('click', async () => {
             if (!checkSellerAuth()) return;
-            ordersAdminTabBtn.classList.add('active');
-            storeTabBtn.classList.remove('active');
-            adminTabBtn.classList.remove('active');
-            ordersAdminView.classList.add('active');
-            storeView.classList.remove('active');
-            adminView.classList.remove('active');
-            searchBarContainer.style.display = 'none';
-            filterContainer.style.display = 'none';
-            renderOrdersAdminTable();
+            switchTab('ordersAdmin');
+            await renderOrdersAdminTable();
         });
 
         function saveCart() {
-            localStorage.setItem('dung_linhkien_cart', JSON.stringify(cart));
+            safeSaveJSON('dung_linhkien_cart', cart);
             updateCartBadge();
         }
 
@@ -1981,10 +2353,10 @@
         }
 
         function getFilteredProducts() {
+            const keyword = currentSearchKeyword.toLowerCase();
             return products.filter(product => {
                 const matchesCategory = currentCategory === 'all' || product.category === currentCategory;
-                const keyword = currentSearchKeyword.toLowerCase();
-                const matchesSearch = product.name.toLowerCase().includes(keyword) || 
+                const matchesSearch = product.name.toLowerCase().includes(keyword) ||
                                       product.id.toLowerCase().includes(keyword) ||
                                       product.summary.toLowerCase().includes(keyword);
                 return matchesCategory && matchesSearch;
@@ -1993,8 +2365,9 @@
 
         function renderProducts() {
             const items = getFilteredProducts();
+            storeSectionTitle.textContent = `Danh Sách Linh Kiện (${items.length} Sản Phẩm)`;
             productGrid.innerHTML = '';
-            
+
             if (items.length === 0) {
                 productGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 3rem;">Không tìm thấy linh kiện phù hợp với yêu cầu.</p>';
                 return;
@@ -2003,10 +2376,16 @@
             items.forEach(product => {
                 const card = document.createElement('div');
                 card.className = 'product-card';
-                
-                const stockBadgeHTML = product.inStock 
-                    ? `<span class="stock-badge in-stock">Còn hàng</span>`
-                    : `<span class="stock-badge out-stock">Hết hàng</span>`;
+
+                const stockBadgeHTML = product.inStock
+                    ? '<span class="stock-badge in-stock">Còn hàng</span>'
+                    : '<span class="stock-badge out-stock">Hết hàng</span>';
+
+                const safeId = escapeHtml(product.id);
+                const buyBtnDisabled = product.inStock ? '' : 'disabled';
+                const buyBtnText = product.inStock
+                    ? '<i class="fa-solid fa-cart-plus"></i> Thêm'
+                    : 'Hết hàng';
 
                 card.innerHTML = `
                     ${stockBadgeHTML}
@@ -2014,20 +2393,37 @@
                         ${getProductImageHTML(product)}
                     </div>
                     <div class="product-info">
-                        <span class="product-code">Mã: ${product.id}</span>
-                        <h3 class="product-name">${product.name}</h3>
-                        <p class="product-desc">${product.summary}</p>
+                        <span class="product-code">Mã: ${safeId}</span>
+                        <h3 class="product-name">${escapeHtml(product.name)}</h3>
+                        <p class="product-desc">${escapeHtml(product.summary)}</p>
                         <div class="product-footer">
                             <div class="product-price">${Number(product.price).toLocaleString('vi-VN')} đ</div>
                             <div class="card-actions">
-                                <button class="btn-detail" onclick="openModal('${product.id}')">Xem chi tiết</button>
-                                <button class="btn-buy" onclick="addToCart('${product.id}')"><i class="fa-solid fa-cart-plus"></i> Thêm</button>
+                                <button class="btn-detail" data-action="detail" data-id="${safeId}">Xem chi tiết</button>
+                                <button class="btn-buy" data-action="buy" data-id="${safeId}" ${buyBtnDisabled}>${buyBtnText}</button>
                             </div>
                         </div>
                     </div>
                 `;
                 productGrid.appendChild(card);
             });
+        }
+
+        productGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'detail') openModal(id);
+            if (action === 'buy') addToCart(id);
+        });
+
+        function showToast(message) {
+            const notif = document.createElement('div');
+            notif.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 10px 20px; border-radius: 8px; z-index: 2000; font-weight: 600; box-shadow: 0 4px 6px rgba(0,0,0,0.1);';
+            notif.innerHTML = `<i class="fa-solid fa-check"></i> ${escapeHtml(message)}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2000);
         }
 
         function addToCart(productId) {
@@ -2052,12 +2448,7 @@
             }
 
             saveCart();
-
-            const notif = document.createElement('div');
-            notif.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 10px 20px; border-radius: 8px; z-index: 2000; font-weight: 600; box-shadow: 0 4px 6px rgba(0,0,0,0.1);';
-            notif.innerHTML = `<i class="fa-solid fa-check"></i> Đã thêm ${product.name} vào giỏ!`;
-            document.body.appendChild(notif);
-            setTimeout(() => notif.remove(), 2000);
+            showToast(`Đã thêm ${product.name} vào giỏ!`);
         }
 
         function renderAdminTable() {
@@ -2068,32 +2459,28 @@
 
             let html = '';
             products.forEach(p => {
-                const categoryNames = {
-                    'resistor_capacitor': 'Điện trở & Tụ điện',
-                    'transistor_mosfet': 'Transistor & MOSFET',
-                    'diode_bridge': 'Diode & Cầu chỉnh lưu',
-                    'ic_mcu': 'IC & Vi điều khiển',
-                    'sensor_module': 'Cảm biến & Phụ kiện'
-                };
-                const catName = categoryNames[p.category] || p.category;
-                const stockText = p.inStock ? '<span style="color: #065f46; font-weight: 600;">Còn hàng</span>' : '<span style="color: #991b1b; font-weight: 600;">Hết hàng</span>';
-                
-                const imgThumb = p.image 
-                    ? `<img src="${p.image}" class="admin-table-img" onerror="this.onerror=null; this.parentNode.innerHTML='<div style=\'width:45px;height:45px;display:flex;align-items:center;justify-content:center;\'>' + getCategorySVG('${p.category}') + '</div>';">`
+                const catName = CATEGORY_NAMES[p.category] || p.category;
+                const stockText = p.inStock
+                    ? '<span style="color: #065f46; font-weight: 600;">Còn hàng</span>'
+                    : '<span style="color: #991b1b; font-weight: 600;">Hết hàng</span>';
+
+                const imgThumb = p.image
+                    ? getProductImageHTML(p, 'admin-table-img')
                     : `<div style="width:45px;height:45px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;border-radius:4px;border:1px solid var(--border-color);">${getCategorySVG(p.category)}</div>`;
 
+                const safeId = escapeHtml(p.id);
                 html += `
                     <tr>
                         <td>${imgThumb}</td>
-                        <td><strong>${p.id}</strong></td>
-                        <td>${p.name}</td>
-                        <td>${catName}</td>
+                        <td><strong>${safeId}</strong></td>
+                        <td>${escapeHtml(p.name)}</td>
+                        <td>${escapeHtml(catName)}</td>
                         <td>${Number(p.price).toLocaleString('vi-VN')} đ</td>
                         <td>${stockText}</td>
                         <td>
                             <div class="admin-actions">
-                                <button class="btn-sm btn-edit" onclick="startEditProduct('${p.id}')">Sửa</button>
-                                <button class="btn-sm btn-delete" onclick="deleteProduct('${p.id}')">Xóa</button>
+                                <button class="btn-sm btn-edit" data-action="edit" data-id="${safeId}">Sửa</button>
+                                <button class="btn-sm btn-delete" data-action="delete" data-id="${safeId}">Xóa</button>
                             </div>
                         </td>
                     </tr>
@@ -2102,48 +2489,68 @@
             adminTableBody.innerHTML = html;
         }
 
-        // Render Quản lý đơn hàng cho Người bán
-        function renderOrdersAdminTable() {
-            const orders = JSON.parse(localStorage.getItem('dung_linhkien_orders')) || [];
+        adminTableBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'edit') startEditProduct(id);
+            if (action === 'delete') deleteProduct(id);
+        });
+
+        // ==========================================
+        // 4. ĐỒNG BỘ ĐƠN HÀNG VỚI PUBLIC.ORDERS
+        // ==========================================
+        async function renderOrdersAdminTable() {
+            ordersAdminTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #64748b; padding: 2rem;">Đang tải danh sách đơn hàng từ Supabase...</td></tr>';
+
+            const { data, error } = await supabaseClient
+                .from('orders')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                ordersAdminTableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #991b1b; padding: 2rem;">Lỗi tải đơn hàng: ${escapeHtml(error.message)}</td></tr>`;
+                return;
+            }
+
+            const orders = (data || []).map(mapOrderFromDB);
             if (orders.length === 0) {
                 ordersAdminTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #64748b; padding: 2rem;">Chưa có đơn hàng nào được đặt.</td></tr>';
                 return;
             }
 
             let html = '';
-            orders.forEach((order, index) => {
+            orders.forEach(order => {
                 let itemsSummary = '';
                 order.items.forEach(i => {
-                    itemsSummary += `<div>- ${i.name} (x${i.quantity})</div>`;
+                    itemsSummary += `<div>- ${escapeHtml(i.name)} (x${Number(i.quantity)})</div>`;
                 });
 
                 const currentStatus = order.status || 'Chờ xác nhận';
-                const statusColors = {
-                    'Chờ xác nhận': 'background: #fef3c7; color: #92400e;',
-                    'Đang giao': 'background: #e0f2fe; color: #0369a1;',
-                    'Hoàn tất': 'background: #d1fae5; color: #065f46;'
-                };
+                const statusStyle = STATUS_COLORS[currentStatus] || '';
+                const safeCode = escapeHtml(order.code);
 
                 html += `
                     <tr>
-                        <td><strong>${order.code}</strong></td>
-                        <td>${order.date}</td>
+                        <td><strong>${safeCode}</strong></td>
+                        <td>${escapeHtml(order.date)}</td>
                         <td>
-                            <strong>${order.customer.name}</strong><br>
-                            <small>${order.customer.phone}</small><br>
-                            <small>${order.customer.address}</small>
+                            <strong>${escapeHtml(order.customer?.name)}</strong><br>
+                            <small>${escapeHtml(order.customer?.phone)}</small><br>
+                            <small>${escapeHtml(order.customer?.address)}</small>
                         </td>
                         <td>${itemsSummary}</td>
                         <td><strong>${Number(order.total).toLocaleString('vi-VN')} đ</strong></td>
                         <td>
-                            <select id="status-${index}" class="form-group" style="padding: 0.3rem; font-size: 0.85rem; border-radius: 4px; ${statusColors[currentStatus]}">
+                            <select class="status-select" data-order-code="${safeCode}" style="${statusStyle}">
                                 <option value="Chờ xác nhận" ${currentStatus === 'Chờ xác nhận' ? 'selected' : ''}>Chờ xác nhận</option>
                                 <option value="Đang giao" ${currentStatus === 'Đang giao' ? 'selected' : ''}>Đang giao</option>
                                 <option value="Hoàn tất" ${currentStatus === 'Hoàn tất' ? 'selected' : ''}>Hoàn tất</option>
                             </select>
                         </td>
                         <td>
-                            <button class="btn-sm btn-buy" onclick="updateOrderStatus(${index})">Cập nhật</button>
+                            <button class="btn-sm btn-buy" data-action="update-status" data-code="${safeCode}">Cập nhật</button>
                         </td>
                     </tr>
                 `;
@@ -2151,19 +2558,49 @@
             ordersAdminTableBody.innerHTML = html;
         }
 
-        function updateOrderStatus(index) {
-            let orders = JSON.parse(localStorage.getItem('dung_linhkien_orders')) || [];
-            const selectElem = document.getElementById(`status-${index}`);
-            if (orders[index]) {
-                orders[index].status = selectElem.value;
-                localStorage.setItem('dung_linhkien_orders', JSON.stringify(orders));
-                alert(`Đã cập nhật trạng thái đơn hàng ${orders[index].code} thành: ${selectElem.value}`);
-                renderOrdersAdminTable();
+        ordersAdminTableBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action="update-status"]');
+            if (!btn) return;
+            const code = btn.getAttribute('data-code');
+            const row = btn.closest('tr');
+            const selectElem = row ? row.querySelector('.status-select') : null;
+            if (selectElem) {
+                updateOrderStatus(code, selectElem.value);
             }
+        });
+
+        async function updateOrderStatus(orderCode, newStatus) {
+            if (!checkSellerAuth()) return;
+            const { error } = await supabaseClient
+                .from('orders')
+                .update({ status: newStatus })
+                .eq('code', orderCode);
+
+            if (error) {
+                alert('Lỗi cập nhật trạng thái đơn hàng: ' + error.message);
+                return;
+            }
+
+            alert(`Đã cập nhật trạng thái đơn hàng ${orderCode} thành: ${newStatus}`);
+            await renderOrdersAdminTable();
         }
 
-        productForm.addEventListener('submit', (e) => {
+        function resetProductFormUI() {
+            isEditing = false;
+            editOriginalIdInput.value = '';
+            formTitle.textContent = 'Thêm Linh Kiện Mới';
+            saveProdBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Thêm sản phẩm';
+            cancelEditBtn.style.display = 'none';
+            currentCompressedImage = '';
+            prodImageFileInput.value = '';
+            setImagePreview('');
+            productForm.reset();
+        }
+
+        productForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!checkSellerAuth()) return;
+
             const id = prodIdInput.value.trim();
             const name = prodNameInput.value.trim();
             const category = prodCategoryInput.value;
@@ -2173,85 +2610,136 @@
             const summary = prodSummaryInput.value.trim();
             const originalId = editOriginalIdInput.value;
 
-            const finalImage = currentCompressedImage || imageUrl || '';
-
-            if (isEditing) {
-                const index = products.findIndex(p => p.id === originalId);
-                if (index !== -1) {
-                    products[index] = {
-                        ...products[index],
-                        id: id,
-                        name: name,
-                        category: category,
-                        price: price,
-                        inStock: inStock,
-                        image: finalImage || products[index].image,
-                        summary: summary,
-                        details: products[index].details || { 'Mô tả': summary }
-                    };
-                }
-                isEditing = false;
-                formTitle.textContent = 'Thêm Linh Kiện Mới';
-                saveProdBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Thêm sản phẩm';
-                cancelEditBtn.style.display = 'none';
-                prodIdInput.disabled = false;
-            } else {
-                if (products.some(p => p.id === id)) {
-                    alert('Mã linh kiện này đã tồn tại! Vui lòng chọn mã khác.');
-                    prodIdInput.focus();
-                    return;
-                }
-                const newProd = {
-                    id: id,
-                    name: name,
-                    category: category,
-                    price: price,
-                    inStock: inStock,
-                    icon: 'fa-microchip',
-                    image: finalImage,
-                    summary: summary,
-                    details: {
-                        'Mã linh kiện': id,
-                        'Danh mục': category,
-                        'Tình trạng': inStock ? 'Còn hàng' : 'Hết hàng',
-                        'Mô tả chi tiết': summary
-                    }
-                };
-                products.push(newProd);
+            if (!id || !name || !summary || Number.isNaN(price) || price < 0) {
+                alert('Vui lòng nhập đầy đủ và hợp lệ thông tin sản phẩm!');
+                return;
             }
 
-            saveProductsToStorage();
-            renderAdminTable();
-            productForm.reset();
-            currentCompressedImage = '';
-            imagePreviewContainer.style.display = 'none';
-            imagePreview.src = '';
-            alert('Đã lưu thành công!');
+            const finalImage = currentCompressedImage || imageUrl || '';
+
+            saveProdBtn.disabled = true;
+            const oldSaveHtml = saveProdBtn.innerHTML;
+            saveProdBtn.innerHTML = 'Đang lưu...';
+
+            try {
+                if (isEditing) {
+                    const duplicate = products.some(
+                        p => p.id.toLowerCase() === id.toLowerCase() && p.id !== originalId
+                    );
+                    if (duplicate) {
+                        alert('Mã linh kiện này đã tồn tại! Vui lòng chọn mã khác.');
+                        prodIdInput.focus();
+                        return;
+                    }
+
+                    const index = products.findIndex(p => p.id === originalId);
+                    if (index !== -1) {
+                        const updatedProd = {
+                            ...products[index],
+                            id,
+                            name,
+                            category,
+                            price,
+                            inStock,
+                            image: finalImage,
+                            summary,
+                            details: products[index].details || { 'Mô tả': summary }
+                        };
+
+                        const { error } = await supabaseClient
+                            .from('products')
+                            .update(mapProductToDB(updatedProd))
+                            .eq('id', originalId);
+
+                        if (error) {
+                            alert('Lỗi cập nhật sản phẩm lên Supabase: ' + error.message);
+                            return;
+                        }
+
+                        products[index] = updatedProd;
+
+                        let cartChanged = false;
+                        cart = cart.map(item => {
+                            if (item.id === originalId) {
+                                cartChanged = true;
+                                return { ...item, id, name, price, category, image: finalImage };
+                            }
+                            return item;
+                        });
+                        if (cartChanged) saveCart();
+                    }
+                } else {
+                    if (products.some(p => p.id.toLowerCase() === id.toLowerCase())) {
+                        alert('Mã linh kiện này đã tồn tại! Vui lòng chọn mã khác.');
+                        prodIdInput.focus();
+                        return;
+                    }
+                    const newProd = {
+                        id,
+                        name,
+                        category,
+                        price,
+                        inStock,
+                        image: finalImage,
+                        summary,
+                        details: {
+                            'Mã linh kiện': id,
+                            'Danh mục': CATEGORY_NAMES[category] || category,
+                            'Tình trạng': inStock ? 'Còn hàng' : 'Hết hàng',
+                            'Mô tả chi tiết': summary
+                        }
+                    };
+
+                    const { error } = await supabaseClient
+                        .from('products')
+                        .insert(mapProductToDB(newProd));
+
+                    if (error) {
+                        alert('Lỗi thêm sản phẩm lên Supabase: ' + error.message);
+                        return;
+                    }
+
+                    products.push(newProd);
+                }
+
+                renderAdminTable();
+                resetProductFormUI();
+                alert('Đã lưu lên Supabase thành công!');
+            } finally {
+                saveProdBtn.disabled = false;
+                if (saveProdBtn.innerHTML === 'Đang lưu...') {
+                    saveProdBtn.innerHTML = oldSaveHtml;
+                }
+            }
         });
 
         function startEditProduct(productId) {
+            if (!checkSellerAuth()) return;
             const p = products.find(item => item.id === productId);
             if (!p) return;
 
             isEditing = true;
             editOriginalIdInput.value = p.id;
             prodIdInput.value = p.id;
-            prodIdInput.disabled = false;
             prodNameInput.value = p.name;
             prodCategoryInput.value = p.category;
             prodPriceInput.value = p.price;
             prodStockInput.value = p.inStock ? 'true' : 'false';
-            prodImageUrlInput.value = p.image && !p.image.startsWith('data:') ? p.image : '';
             prodSummaryInput.value = p.summary;
+            prodImageFileInput.value = '';
 
-            if (p.image) {
+            if (p.image && p.image.startsWith('data:')) {
                 currentCompressedImage = p.image;
-                imagePreview.src = p.image;
-                imagePreviewContainer.style.display = 'block';
+                prodImageUrlInput.value = '';
+                setImagePreview(p.image);
+            } else if (p.image) {
+                currentCompressedImage = '';
+                prodImageUrlInput.value = p.image;
+                setImagePreview(p.image);
             } else {
                 currentCompressedImage = '';
-                imagePreviewContainer.style.display = 'none';
-                imagePreview.src = '';
+                prodImageUrlInput.value = '';
+                setImagePreview('');
             }
 
             formTitle.textContent = `Sửa sản phẩm: ${p.id}`;
@@ -2260,40 +2748,85 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        cancelEditBtn.addEventListener('click', () => {
-            isEditing = false;
-            formTitle.textContent = 'Thêm Linh Kiện Mới';
-            saveProdBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Thêm sản phẩm';
-            cancelEditBtn.style.display = 'none';
-            prodIdInput.disabled = false;
-            currentCompressedImage = '';
-            imagePreviewContainer.style.display = 'none';
-            imagePreview.src = '';
-            productForm.reset();
-        });
+        cancelEditBtn.addEventListener('click', resetProductFormUI);
 
-        function deleteProduct(productId) {
-            if (confirm(`Bạn có chắc chắn muốn xóa linh kiện [${productId}] không?`)) {
-                products = products.filter(p => p.id !== productId);
-                saveProductsToStorage();
-                renderAdminTable();
+        async function deleteProduct(productId) {
+            if (!checkSellerAuth()) return;
+            if (!confirm(`Bạn có chắc chắn muốn xóa linh kiện [${productId}] không?`)) return;
+
+            const { error } = await supabaseClient
+                .from('products')
+                .delete()
+                .eq('id', productId);
+
+            if (error) {
+                alert('Lỗi xóa sản phẩm trên Supabase: ' + error.message);
+                return;
             }
+
+            products = products.filter(p => p.id !== productId);
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            if (isEditing && editOriginalIdInput.value === productId) {
+                resetProductFormUI();
+            }
+            renderAdminTable();
         }
 
-        resetDefaultsBtn.addEventListener('click', () => {
-            if (confirm('Bạn có muốn khôi phục lại danh sách 40 linh kiện mặc định ban đầu không?')) {
+        resetDefaultsBtn.addEventListener('click', async () => {
+            if (!checkSellerAuth()) return;
+            if (!confirm('Bạn có muốn khôi phục lại danh sách 60 linh kiện mặc định ban đầu lên Supabase không?')) return;
+
+            resetDefaultsBtn.disabled = true;
+            const oldHtml = resetDefaultsBtn.innerHTML;
+            resetDefaultsBtn.innerHTML = 'Đang khôi phục...';
+
+            try {
+                const { error: delError } = await supabaseClient
+                    .from('products')
+                    .delete()
+                    .neq('id', '');
+
+                if (delError) {
+                    alert('Lỗi xóa dữ liệu cũ trên Supabase: ' + delError.message);
+                    return;
+                }
+
+                const defaultRows = defaultProducts.map(mapProductToDB);
+                const { error: insError } = await supabaseClient
+                    .from('products')
+                    .upsert(defaultRows, { onConflict: 'id' });
+
+                if (insError) {
+                    alert('Lỗi nạp danh sách mặc định lên Supabase: ' + insError.message);
+                    return;
+                }
+
                 products = JSON.parse(JSON.stringify(defaultProducts));
-                saveProductsToStorage();
+                resetProductFormUI();
                 renderAdminTable();
-                alert('Đã khôi phục danh sách mặc định 40 sản phẩm thành công!');
+                alert('Đã khôi phục danh sách mặc định 60 sản phẩm lên Supabase thành công!');
+            } finally {
+                resetDefaultsBtn.disabled = false;
+                resetDefaultsBtn.innerHTML = oldHtml;
             }
         });
 
+        // ==========================================
+        // 5. GIỎ HÀNG & ĐẶT HÀNG (ZALO + SUPABASE)
+        // ==========================================
         function renderCart() {
             if (cart.length === 0) {
                 cartBody.innerHTML = '<div style="text-align: center; color: #64748b; padding: 3rem 0;"><i class="fa-solid fa-cart-shopping" style="font-size: 3rem; margin-bottom: 1rem; color: #cbd5e1;"></i><p>Giỏ hàng của bạn đang trống.</p></div>';
                 cartTotalPrice.textContent = '0 đ';
+                cartFooter.style.display = 'none';
                 return;
+            }
+
+            cartFooter.style.display = 'block';
+            const orderNameInput = document.getElementById('orderName');
+            if (currentUser && !orderNameInput.value.trim()) {
+                orderNameInput.value = currentUser.name || '';
             }
 
             let html = '';
@@ -2302,10 +2835,8 @@
             cart.forEach(item => {
                 const itemTotal = item.price * item.quantity;
                 total += itemTotal;
-                
-                const cartImgHtml = item.image 
-                    ? `<img src="${item.image}" alt="${item.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.parentNode.innerHTML=getCategorySVG('${item.category}');">`
-                    : getCategorySVG(item.category);
+                const safeId = escapeHtml(item.id);
+                const cartImgHtml = getProductImageHTML(item);
 
                 html += `
                     <div class="cart-item">
@@ -2313,15 +2844,15 @@
                             ${cartImgHtml}
                         </div>
                         <div class="cart-item-info">
-                            <h4 class="cart-item-name">${item.name}</h4>
+                            <h4 class="cart-item-name">${escapeHtml(item.name)}</h4>
                             <div class="cart-item-price">${Number(item.price).toLocaleString('vi-VN')} đ</div>
                             <div class="cart-item-controls">
                                 <div class="qty-control">
-                                    <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
-                                    <input type="text" class="qty-input" value="${item.quantity}" readonly>
-                                    <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+                                    <button class="qty-btn" data-action="dec" data-id="${safeId}">-</button>
+                                    <input type="text" class="qty-input" value="${Number(item.quantity)}" readonly>
+                                    <button class="qty-btn" data-action="inc" data-id="${safeId}">+</button>
                                 </div>
-                                <button class="cart-item-remove" onclick="removeFromCart('${item.id}')" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                <button class="cart-item-remove" data-action="remove" data-id="${safeId}" title="Xóa"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
                     </div>
@@ -2331,6 +2862,16 @@
             cartBody.innerHTML = html;
             cartTotalPrice.textContent = total.toLocaleString('vi-VN') + ' đ';
         }
+
+        cartBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'dec') updateQty(id, -1);
+            if (action === 'inc') updateQty(id, 1);
+            if (action === 'remove') removeFromCart(id);
+        });
 
         function updateQty(productId, change) {
             const item = cart.find(i => i.id === productId);
@@ -2374,9 +2915,19 @@
             processCheckout('zalo');
         });
 
-        function processCheckout(actionType) {
+        async function processCheckout(actionType) {
             if (cart.length === 0) {
                 alert('Giỏ hàng của bạn đang trống!');
+                return;
+            }
+
+            const unavailable = cart.filter(item => {
+                const prod = products.find(p => p.id === item.id);
+                return !prod || !prod.inStock;
+            });
+            if (unavailable.length > 0) {
+                const names = unavailable.map(u => u.name).join(', ');
+                alert(`Một số sản phẩm hiện đã hết hàng hoặc bị xóa: ${names}. Vui lòng xóa khỏi giỏ trước khi đặt hàng!`);
                 return;
             }
 
@@ -2394,81 +2945,121 @@
             const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
             const orderCode = 'DKD-' + Math.floor(100000 + Math.random() * 900000);
             const orderDate = new Date().toLocaleString('vi-VN');
-
-            // Gắn đơn hàng vào tài khoản Người mua đang đăng nhập nếu có
             const buyerEmail = (currentUser && currentUser.role === 'buyer') ? currentUser.email : null;
+            const userId = (currentUser && currentUser.id) ? currentUser.id : null;
+            const orderItems = cart.map(item => ({ ...item }));
 
-            const newOrder = {
-                code: orderCode,
-                date: orderDate,
-                customer: { name, phone, address, note },
-                buyerEmail: buyerEmail,
-                items: [...cart],
-                total: totalAmount,
-                status: 'Chờ xác nhận'
-            };
+            const zaloUrl = `https://zalo.me/${SHOP_ZALO_PHONE}`;
+            const zaloWin = actionType === 'zalo' ? window.open('about:blank', '_blank') : null;
 
-            let orders = JSON.parse(localStorage.getItem('dung_linhkien_orders')) || [];
-            orders.unshift(newOrder);
-            localStorage.setItem('dung_linhkien_orders', JSON.stringify(orders));
+            confirmOrderBtn.disabled = true;
+            zaloCheckoutBtn.disabled = true;
 
-            if (actionType === 'zalo') {
-                let zaloText = `🛒 *ĐƠN HÀNG LINH KIỆN ĐIỆN TỬ DŨNG*\n`;
-                zaloText += `------------------------------------\n`;
-                zaloText += `📋 Mã đơn: ${orderCode}\n`;
-                zaloText += `👤 Khách hàng: ${name}\n`;
-                zaloText += `📞 Số điện thoại: ${phone}\n`;
-                zaloText += `📍 Địa chỉ: ${address}\n`;
-                if (note) zaloText += `📝 Ghi chú: ${note}\n`;
-                zaloText += `------------------------------------\n`;
-                zaloText += `📦 *Danh sách sản phẩm:*\n`;
+            try {
+                const orderPayload = {
+                    code: orderCode,
+                    user_id: userId,
+                    buyer_email: buyerEmail,
+                    customer_name: name,
+                    customer_phone: phone,
+                    customer_address: address,
+                    customer_note: note,
+                    items: orderItems,
+                    total: totalAmount,
+                    status: 'Chờ xác nhận'
+                };
 
-                cart.forEach((item, idx) => {
-                    zaloText += `${idx + 1}. [${item.id}] ${item.name} x${item.quantity} — ${(item.price * item.quantity).toLocaleString('vi-VN')} đ\n`;
-                });
+                const { error } = await supabaseClient
+                    .from('orders')
+                    .insert(orderPayload);
 
-                zaloText += `------------------------------------\n`;
-                zaloText += `💰 *Tổng thanh toán: ${totalAmount.toLocaleString('vi-VN')} đ*\n`;
-                zaloText += `🕒 Thời gian: ${orderDate}`;
+                if (error) {
+                    if (zaloWin) zaloWin.close();
+                    alert('Lỗi lưu đơn hàng lên Supabase: ' + error.message);
+                    return;
+                }
 
-                navigator.clipboard.writeText(zaloText).then(() => {
-                    alert('Đã copy nội dung đơn hàng vào bộ nhớ tạm!\nĐang mở Zalo...');
-                    window.open('https://zalo.me/', '_blank');
-                }).catch(() => {
-                    prompt('Vui lòng copy nội dung đơn hàng dưới đây để gửi qua Zalo:', zaloText);
-                    window.open('https://zalo.me/', '_blank');
-                });
-            } else {
-                showSuccessModal(newOrder);
+                const newOrder = {
+                    code: orderCode,
+                    date: orderDate,
+                    customer: { name, phone, address, note },
+                    buyerEmail,
+                    items: orderItems,
+                    total: totalAmount,
+                    status: 'Chờ xác nhận'
+                };
+
+                if (actionType === 'zalo') {
+                    let zaloText = `🛒 *ĐƠN HÀNG LINH KIỆN ĐIỆN TỬ DŨNG*\n`;
+                    zaloText += `------------------------------------\n`;
+                    zaloText += `📋 Mã đơn: ${orderCode}\n`;
+                    zaloText += `👤 Khách hàng: ${name}\n`;
+                    zaloText += `📞 Số điện thoại: ${phone}\n`;
+                    zaloText += `📍 Địa chỉ: ${address}\n`;
+                    if (note) zaloText += `📝 Ghi chú: ${note}\n`;
+                    zaloText += `------------------------------------\n`;
+                    zaloText += `📦 *Danh sách sản phẩm:*\n`;
+
+                    orderItems.forEach((item, idx) => {
+                        zaloText += `${idx + 1}. [${item.id}] ${item.name} x${item.quantity} — ${(item.price * item.quantity).toLocaleString('vi-VN')} đ\n`;
+                    });
+
+                    zaloText += `------------------------------------\n`;
+                    zaloText += `💰 *Tổng thanh toán: ${totalAmount.toLocaleString('vi-VN')} đ*\n`;
+                    zaloText += `🕒 Thời gian: ${orderDate}`;
+
+                    if (zaloWin) {
+                        zaloWin.location.href = zaloUrl;
+                    }
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(zaloText).then(() => {
+                            alert(`Đã copy nội dung đơn hàng (${orderCode}, tổng ${totalAmount.toLocaleString('vi-VN')} đ) vào bộ nhớ tạm! Hãy dán vào Zalo để gửi shop.`);
+                        }).catch(() => {
+                            prompt('Vui lòng copy nội dung đơn hàng dưới đây để gửi qua Zalo:', zaloText);
+                        });
+                    } else {
+                        prompt('Vui lòng copy nội dung đơn hàng dưới đây để gửi qua Zalo:', zaloText);
+                    }
+
+                    if (!zaloWin) {
+                        alert(`Trình duyệt đã chặn mở tab mới. Bạn có thể mở trực tiếp: ${zaloUrl}`);
+                    }
+                } else {
+                    showSuccessModal(newOrder);
+                }
+
+                cart = [];
+                saveCart();
+                cartDrawerOverlay.classList.remove('open');
+                checkoutForm.reset();
+            } finally {
+                confirmOrderBtn.disabled = false;
+                zaloCheckoutBtn.disabled = false;
             }
-
-            cart = [];
-            saveCart();
-            cartDrawerOverlay.classList.remove('open');
-            checkoutForm.reset();
         }
 
         function showSuccessModal(order) {
             let itemsHtml = '';
             order.items.forEach(i => {
-                itemsHtml += `<li>${i.name} x ${i.quantity} — <strong>${(i.price * i.quantity).toLocaleString('vi-VN')} đ</strong></li>`;
+                itemsHtml += `<li>${escapeHtml(i.name)} x ${Number(i.quantity)} — <strong>${(i.price * i.quantity).toLocaleString('vi-VN')} đ</strong></li>`;
             });
 
             successModalBody.innerHTML = `
                 <div style="font-size: 0.95rem; line-height: 1.6;">
-                    <p style="margin-bottom: 0.5rem;">Cảm ơn quý khách <strong>${order.customer.name}</strong> đã đặt hàng tại <strong>Linh Kiện Điện Tử Dũng</strong>!</p>
+                    <p style="margin-bottom: 0.5rem;">Cảm ơn quý khách <strong>${escapeHtml(order.customer.name)}</strong> đã đặt hàng tại <strong>Linh Kiện Điện Tử Dũng</strong>!</p>
                     <div style="background: #f8fafc; border: 1px solid var(--border-color); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
-                        <p><strong>Mã đơn hàng:</strong> <span style="color: var(--primary-color); font-weight: 700;">${order.code}</span></p>
-                        <p><strong>Thời gian:</strong> ${order.date}</p>
-                        <p><strong>Số điện thoại:</strong> ${order.customer.phone}</p>
-                        <p><strong>Địa chỉ nhận:</strong> ${order.customer.address}</p>
-                        ${order.customer.note ? `<p><strong>Ghi chú:</strong> ${order.customer.note}</p>` : ''}
+                        <p><strong>Mã đơn hàng:</strong> <span style="color: var(--primary-color); font-weight: 700;">${escapeHtml(order.code)}</span></p>
+                        <p><strong>Thời gian:</strong> ${escapeHtml(order.date)}</p>
+                        <p><strong>Số điện thoại:</strong> ${escapeHtml(order.customer.phone)}</p>
+                        <p><strong>Địa chỉ nhận:</strong> ${escapeHtml(order.customer.address)}</p>
+                        ${order.customer.note ? `<p><strong>Ghi chú:</strong> ${escapeHtml(order.customer.note)}</p>` : ''}
                     </div>
                     <p style="font-weight: 600; margin-bottom: 0.5rem;">Danh sách sản phẩm:</p>
                     <ul style="padding-left: 1.2rem; margin-bottom: 1rem;">
                         ${itemsHtml}
                     </ul>
-                    <p style="font-size: 1.1rem; font-weight: 700; color: var(--primary-color); text-align: right;">Tổng thanh toán: ${order.total.toLocaleString('vi-VN')} đ</p>
+                    <p style="font-size: 1.1rem; font-weight: 700; color: var(--primary-color); text-align: right;">Tổng thanh toán: ${Number(order.total).toLocaleString('vi-VN')} đ</p>
                 </div>
             `;
             successModal.classList.add('open');
@@ -2489,23 +3080,37 @@
             }
         });
 
-        // Hiển thị "Đơn hàng của tôi" cho tài khoản Người mua
-        function renderMyOrders() {
-            historyModalTitle.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Đơn Hàng Của Tôi`;
-            const allOrders = JSON.parse(localStorage.getItem('dung_linhkien_orders')) || [];
-            
-            let myOrders = [];
-            if (currentUser && currentUser.role === 'buyer') {
-                myOrders = allOrders.filter(o => o.buyerEmail === currentUser.email);
-            } else {
-                myOrders = [];
+        async function renderMyOrders() {
+            historyModalTitle.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Đơn Hàng Của Tôi';
+
+            if (!currentUser || currentUser.role !== 'buyer') {
+                historyModalBody.innerHTML = `
+                    <div style="text-align: center; color: #64748b; padding: 2rem;">
+                        <i class="fa-solid fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; color: #cbd5e1;"></i>
+                        <p>Vui lòng đăng nhập tài khoản Người mua để xem lịch sử đơn hàng của bạn.</p>
+                    </div>`;
+                return;
             }
 
+            historyModalBody.innerHTML = '<p style="text-align: center; color: #64748b; padding: 2rem;">Đang tải đơn hàng của bạn từ Supabase...</p>';
+
+            const { data, error } = await supabaseClient
+                .from('orders')
+                .select('*')
+                .or(`user_id.eq."${currentUser.id}",buyer_email.eq."${currentUser.email}"`)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                historyModalBody.innerHTML = `<p style="text-align: center; color: #991b1b; padding: 2rem;">Lỗi tải đơn hàng: ${escapeHtml(error.message)}</p>`;
+                return;
+            }
+
+            const myOrders = (data || []).map(mapOrderFromDB);
             if (myOrders.length === 0) {
                 historyModalBody.innerHTML = `
                     <div style="text-align: center; color: #64748b; padding: 2rem;">
                         <i class="fa-solid fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; color: #cbd5e1;"></i>
-                        <p>${currentUser ? 'Bạn chưa có đơn hàng nào được gắn với tài khoản này.' : 'Vui lòng đăng nhập tài khoản Người mua để xem lịch sử đơn hàng của bạn.'}</p>
+                        <p>Bạn chưa có đơn hàng nào được gắn với tài khoản này.</p>
                     </div>`;
                 return;
             }
@@ -2514,34 +3119,30 @@
             myOrders.forEach(order => {
                 let itemsList = '';
                 order.items.forEach(i => {
-                    itemsList += `<div style="font-size: 0.85rem; color: #475569;">- ${i.name} (SL: ${i.quantity})</div>`;
+                    itemsList += `<div style="font-size: 0.85rem; color: #475569;">- ${escapeHtml(i.name)} (SL: ${Number(i.quantity)})</div>`;
                 });
 
-                const statusColors = {
-                    'Chờ xác nhận': 'background: #fef3c7; color: #92400e;',
-                    'Đang giao': 'background: #e0f2fe; color: #0369a1;',
-                    'Hoàn tất': 'background: #d1fae5; color: #065f46;'
-                };
                 const currentStatus = order.status || 'Chờ xác nhận';
-                const statusBadge = `<span style="padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; ${statusColors[currentStatus]}">${currentStatus}</span>`;
+                const statusStyle = STATUS_COLORS[currentStatus] || '';
+                const statusBadge = `<span style="padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; ${statusStyle}">${escapeHtml(currentStatus)}</span>`;
 
                 html += `
                     <div class="order-history-card">
                         <div class="order-history-header">
-                            <span>Mã đơn: <strong style="color: var(--primary-color);">${order.code}</strong></span>
-                            <span>${order.date}</span>
+                            <span>Mã đơn: <strong style="color: var(--primary-color);">${escapeHtml(order.code)}</strong></span>
+                            <span>${escapeHtml(order.date)}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <span style="font-size: 0.9rem;">Trạng thái: ${statusBadge}</span>
                         </div>
-                        <p style="font-size: 0.9rem; margin-bottom: 0.25rem;">Người nhận: <strong>${order.customer.name}</strong> (${order.customer.phone})</p>
-                        <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">Địa chỉ: ${order.customer.address}</p>
+                        <p style="font-size: 0.9rem; margin-bottom: 0.25rem;">Người nhận: <strong>${escapeHtml(order.customer?.name)}</strong> (${escapeHtml(order.customer?.phone)})</p>
+                        <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">Địa chỉ: ${escapeHtml(order.customer?.address)}</p>
                         <div style="margin-bottom: 0.5rem; padding-left: 0.5rem; border-left: 2px solid var(--border-color);">
                             ${itemsList}
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.95rem; border-top: 1px dashed #e2e8f0; padding-top: 0.5rem;">
                             <span>Tổng tiền:</span>
-                            <span style="color: var(--primary-color);">${order.total.toLocaleString('vi-VN')} đ</span>
+                            <span style="color: var(--primary-color);">${Number(order.total).toLocaleString('vi-VN')} đ</span>
                         </div>
                     </div>
                 `;
@@ -2562,10 +3163,12 @@
             selectedProductForModal = product;
 
             modalTitle.textContent = product.name;
-            
-            const modalImgHtml = product.image 
-                ? `<img src="${product.image}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.parentNode.innerHTML=getCategorySVG('${product.category}');">`
-                : getCategorySVG(product.category);
+            modalBuyBtn.disabled = !product.inStock;
+            modalBuyBtn.innerHTML = product.inStock
+                ? '<i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ'
+                : 'Đã hết hàng';
+
+            const modalImgHtml = getProductImageHTML(product);
 
             let specsHTML = `
                 <div class="modal-product-info">
@@ -2573,10 +3176,10 @@
                         ${modalImgHtml}
                     </div>
                     <div>
-                        <p style="font-size: 0.85rem; color: #64748b; font-weight: 600;">MÃ: ${product.id}</p>
-                        <h4 style="font-size: 1.2rem; margin: 0.25rem 0 0.5rem 0;">${product.name}</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; font-weight: 600;">MÃ: ${escapeHtml(product.id)}</p>
+                        <h4 style="font-size: 1.2rem; margin: 0.25rem 0 0.5rem 0;">${escapeHtml(product.name)}</h4>
                         <p style="font-size: 1.15rem; font-weight: 700; color: var(--primary-color);">${Number(product.price).toLocaleString('vi-VN')} đ</p>
-                        <p style="font-size: 0.9rem; color: #475569; margin-top: 0.5rem;">${product.summary}</p>
+                        <p style="font-size: 0.9rem; color: #475569; margin-top: 0.5rem;">${escapeHtml(product.summary)}</p>
                     </div>
                 </div>
                 <h4 style="margin-bottom: 0.5rem; font-size: 1rem; border-left: 4px solid var(--primary-color); padding-left: 0.5rem;">Thông số kỹ thuật chi tiết:</h4>
@@ -2586,7 +3189,7 @@
 
             const details = product.details || { 'Mô tả': product.summary };
             for (const [key, value] of Object.entries(details)) {
-                specsHTML += `<tr><th>${key}</th><td>${value}</td></tr>`;
+                specsHTML += `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(value)}</td></tr>`;
             }
 
             specsHTML += `
@@ -2621,19 +3224,51 @@
         });
 
         filterContainer.addEventListener('click', (e) => {
-            if (e.target.tagName === 'BUTTON') {
-                const buttons = filterContainer.querySelectorAll('.filter-btn');
-                buttons.forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                currentCategory = e.target.getAttribute('data-category');
-                renderProducts();
+            const btn = e.target.closest('button.filter-btn');
+            if (!btn) return;
+            const buttons = filterContainer.querySelectorAll('.filter-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCategory = btn.getAttribute('data-category');
+            renderProducts();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                loginModal.classList.remove('open');
+                historyModal.classList.remove('open');
+                successModal.classList.remove('open');
+                cartDrawerOverlay.classList.remove('open');
             }
         });
 
-        // Khởi chạy lần đầu
-        updateAuthUI();
-        updateCartBadge();
-        renderProducts();
+        // Khởi chạy ứng dụng với Supabase
+        async function initApp() {
+            updateCartBadge();
+
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session && session.user) {
+                currentUser = await fetchOrCreateProfile(session.user);
+            } else {
+                currentUser = null;
+            }
+            updateAuthUI();
+
+            supabaseClient.auth.onAuthStateChange(async (event, newSession) => {
+                if (event === 'SIGNED_OUT' || !newSession?.user) {
+                    currentUser = null;
+                    updateAuthUI();
+                } else if (event === 'TOKEN_REFRESHED' && newSession?.user && !currentUser) {
+                    currentUser = await fetchOrCreateProfile(newSession.user);
+                    updateAuthUI();
+                }
+            });
+
+            await loadProducts();
+        }
+
+        initApp();
     </script>
 </body>
 </html>
