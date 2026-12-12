@@ -20,7 +20,7 @@
             --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
         }
 
-        *, *::before, *::after {
+        * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -1010,13 +1010,13 @@
             <button class="filter-btn active" data-category="all">Tất cả</button>
             <button class="filter-btn" data-category="resistor_capacitor">Điện trở & Tụ điện</button>
             <button class="filter-btn" data-category="transistor_mosfet">Transistor & MOSFET</button>
-            <button class="filter-btn" data-category="diode_bridge">Diode, Công suất & Đóng cắt</button>
+            <button class="filter-btn" data-category="diode_bridge">Diode & Cầu chỉnh lưu</button>
             <button class="filter-btn" data-category="ic_mcu">IC & Vi điều khiển</button>
             <button class="filter-btn" data-category="sensor_module">Cảm biến & Phụ kiện</button>
         </div>
 
         <main class="main-container">
-            <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Danh Sách Linh Kiện (50 Sản Phẩm)</h2>
+            <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Danh Sách Linh Kiện (40 Sản Phẩm)</h2>
             <div class="product-grid" id="productGrid">
                 <!-- Products will be rendered here by JS -->
             </div>
@@ -1036,7 +1036,7 @@
                         <input type="hidden" id="editOriginalId">
                         <div class="form-group">
                             <label>Mã linh kiện (ID) *</label>
-                            <input type="text" id="prodId" required placeholder="VD: LK051">
+                            <input type="text" id="prodId" required placeholder="VD: LK040">
                         </div>
                         <div class="form-group">
                             <label>Tên linh kiện *</label>
@@ -1047,7 +1047,7 @@
                             <select id="prodCategory" required>
                                 <option value="resistor_capacitor">Điện trở & Tụ điện</option>
                                 <option value="transistor_mosfet">Transistor & MOSFET</option>
-                                <option value="diode_bridge">Diode, Công suất & Đóng cắt</option>
+                                <option value="diode_bridge">Diode & Cầu chỉnh lưu</option>
                                 <option value="ic_mcu">IC & Vi điều khiển</option>
                                 <option value="sensor_module">Cảm biến & Phụ kiện</option>
                             </select>
@@ -1089,7 +1089,7 @@
                 <div class="admin-table-container">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
                         <h3 style="font-size: 1.1rem; font-weight: 700;">Danh Sách Sản Phẩm Hiện Tại</h3>
-                        <button class="btn-sm btn-delete" id="resetDefaultsBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-rotate-right"></i> Khôi phục danh sách mặc định (50 SP)</button>
+                        <button class="btn-sm btn-delete" id="resetDefaultsBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-rotate-right"></i> Khôi phục danh sách mặc định (40 SP)</button>
                     </div>
                     <table class="admin-table">
                         <thead>
@@ -1243,7 +1243,7 @@
                         <textarea id="orderNote" rows="2" placeholder="Giao giờ hành chính..."></textarea>
                     </div>
                     <button type="submit" class="checkout-submit-btn"><i class="fa-solid fa-check"></i> Xác nhận đặt hàng</button>
-                    <button type="button" class="zalo-checkout-btn" id="zaloCheckoutBtn"><i class="fa-solid fa-comment-sms"></i> Copy đơn hàng & mở Zalo</button>
+                    <button type="button" class="zalo-checkout-btn" id="zaloCheckoutBtn"><i class="fa-brands fa-whatsapp"></i> <i class="fa-solid fa-comment-sms"></i> Copy đơn hàng & mở Zalo</button>
                 </form>
             </div>
         </div>
@@ -1299,10 +1299,7 @@
     </div>
 
     <script>
-        // TODO: Đổi số Zalo thật của cửa hàng tại đây (ví dụ: '0912345678')
-        const SHOP_ZALO_PHONE = '0363758513';
-
-        // Danh sách 50 linh kiện điện tử mặc định
+        // Danh sách 40 linh kiện điện tử phổ biến chia đều các danh mục
         const defaultProducts = [
             // --- 1. Điện trở & Tụ điện (resistor_capacitor) ---
             {
@@ -1403,7 +1400,7 @@
                 details: { 'Loại': 'NPN High Voltage', 'VCBO': '700V', 'IC': '12A', 'Vỏ': 'TO-3P' }
             },
 
-            // --- 3. Diode, Công suất & Đóng cắt (diode_bridge) ---
+            // --- 3. Diode & Cầu chỉnh lưu (diode_bridge) ---
             {
                 id: 'LK020', name: 'Diode nắn điện 1N4007 (Túi 10 con)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
                 summary: 'Dòng điện 1A, điện áp ngược 1000V, thông dụng nhất.',
@@ -1438,58 +1435,6 @@
                 id: 'LK026', name: 'Diode Zener ổn áp 12V 1W (Túi 5 con)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
                 summary: 'Ghim điện áp 12V cho các mạch điều khiển relay, driver.',
                 details: { 'Điện áp Zener': '12V', 'Công suất': '1W', 'Vỏ': 'DO-41' }
-            },
-
-            // Bổ sung 10 linh kiện nhóm Công suất & Đóng cắt (LK041 - LK050)
-            {
-                id: 'LK041', name: 'IGBT 20N60 20A 600V', category: 'diode_bridge', price: 22000, inStock: true, image: '',
-                summary: 'IGBT đóng cắt công suất trung bình, dùng cho nguồn xung & inverter.',
-                details: { 'Dòng IC': '20A', 'Điện áp VCES': '600V', 'Vỏ': 'TO-220 / TO-247' }
-            },
-            {
-                id: 'LK042', name: 'IGBT H20R1203 20A 1200V', category: 'diode_bridge', price: 28000, inStock: true, image: '',
-                summary: 'IGBT chịu áp cao 1200V chuyên dùng sửa chữa bếp từ, nồi cơm IH.',
-                details: { 'Dòng IC': '20A', 'Điện áp VCES': '1200V', 'Vỏ': 'TO-247', 'Ứng dụng': 'Bếp từ / IH' }
-            },
-            {
-                id: 'LK043', name: 'Triac BT136 4A 600V', category: 'diode_bridge', price: 6000, inStock: true, image: '',
-                summary: 'Triac điều khiển tải xoay chiều AC như quạt, đèn, mạch dimmer.',
-                details: { 'Dòng IT(RMS)': '4A', 'Điện áp VDRM': '600V', 'Vỏ': 'TO-126 / TO-220' }
-            },
-            {
-                id: 'LK044', name: 'Triac BTA16 16A 600V', category: 'diode_bridge', price: 14000, inStock: true, image: '',
-                summary: 'Triac cách ly công suất lớn 16A cho bộ điều tốc, mạch gia nhiệt AC.',
-                details: { 'Dòng IT(RMS)': '16A', 'Điện áp VDRM': '600V', 'Vỏ': 'TO-220AB' }
-            },
-            {
-                id: 'LK045', name: 'Opto Triac MOC3021 (Non-Zero Cross)', category: 'diode_bridge', price: 7000, inStock: true, image: '',
-                summary: 'Opto điều khiển Triac ngõ ra không điểm 0, phù hợp mạch điều khiển pha.',
-                details: { 'Loại': 'Random / Non-Zero Cross', 'VDRM': '400V', 'Vỏ': 'DIP-6' }
-            },
-            {
-                id: 'LK046', name: 'Opto Triac MOC3063 (Zero Cross 600V)', category: 'diode_bridge', price: 8000, inStock: true, image: '',
-                summary: 'Opto cách ly kích Triac qua điểm 0, giảm xung nhiễu đóng cắt tải AC.',
-                details: { 'Loại': 'Zero-Cross', 'VDRM': '600V', 'Vỏ': 'DIP-6' }
-            },
-            {
-                id: 'LK047', name: 'Cầu diode KBPC2510 (25A 1000V)', category: 'diode_bridge', price: 22000, inStock: true, image: '',
-                summary: 'Cầu chỉnh lưu 25A vỏ nhôm tản nhiệt tốt cho bộ nguồn & sạc.',
-                details: { 'Dòng IO': '25A', 'VRRM': '1000V', 'Vỏ': 'KBPC vuông' }
-            },
-            {
-                id: 'LK048', name: 'Cầu diode KBPC5010 bản heavy duty (50A)', category: 'diode_bridge', price: 38000, inStock: true, image: '',
-                summary: 'Cầu chỉnh lưu 50A 1000V chịu dòng lớn, chân cắm/bắt vít chắc chắn.',
-                details: { 'Dòng IO': '50A', 'VRRM': '1000V', 'Vỏ': 'Kim loại tản nhiệt' }
-            },
-            {
-                id: 'LK049', name: 'Varistor chống sét 10D471 (470V)', category: 'diode_bridge', price: 3000, inStock: true, image: '',
-                summary: 'Biến trở oxit kim loại dập xung quá áp, bảo vệ ngõ vào nguồn AC.',
-                details: { 'Mã': '10D471', 'Điện áp varistor': '470V', 'Đường kính': '10mm' }
-            },
-            {
-                id: 'LK050', name: 'Varistor chống sét 14D471 (470V)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
-                summary: 'Varistor 14mm hấp thụ xung đột biến lớn hơn cho nguồn thiết bị điện.',
-                details: { 'Mã': '14D471', 'Điện áp varistor': '470V', 'Đường kính': '14mm' }
             },
 
             // --- 4. IC & Vi điều khiển (ic_mcu) ---
@@ -1609,6 +1554,7 @@
         // Login & Auth Elements
         const authHeaderArea = document.getElementById('authHeaderArea');
         const loginBtn = document.getElementById('loginBtn');
+        const loginBtnText = document.getElementById('loginBtnText');
         const loginModal = document.getElementById('loginModal');
         const loginCloseBtn = document.getElementById('loginCloseBtn');
         const buyerTabBtn = document.getElementById('buyerTabBtn');
@@ -1689,7 +1635,7 @@
             if (!currentUser || currentUser.role !== 'seller') {
                 alert('Tính năng này chỉ dành cho tài khoản Người bán. Vui lòng đăng nhập tài khoản Người bán!');
                 sellerTabBtn.click();
-                openLoginModal();
+                loginBtn.click();
                 return false;
             }
             return true;
@@ -2125,7 +2071,7 @@
                 const categoryNames = {
                     'resistor_capacitor': 'Điện trở & Tụ điện',
                     'transistor_mosfet': 'Transistor & MOSFET',
-                    'diode_bridge': 'Diode, Công suất & Đóng cắt',
+                    'diode_bridge': 'Diode & Cầu chỉnh lưu',
                     'ic_mcu': 'IC & Vi điều khiển',
                     'sensor_module': 'Cảm biến & Phụ kiện'
                 };
@@ -2335,11 +2281,11 @@
         }
 
         resetDefaultsBtn.addEventListener('click', () => {
-            if (confirm('Bạn có muốn khôi phục lại danh sách 50 linh kiện mặc định ban đầu không?')) {
+            if (confirm('Bạn có muốn khôi phục lại danh sách 40 linh kiện mặc định ban đầu không?')) {
                 products = JSON.parse(JSON.stringify(defaultProducts));
                 saveProductsToStorage();
                 renderAdminTable();
-                alert('Đã khôi phục danh sách mặc định 50 sản phẩm thành công!');
+                alert('Đã khôi phục danh sách mặc định 40 sản phẩm thành công!');
             }
         });
 
@@ -2485,14 +2431,12 @@
                 zaloText += `💰 *Tổng thanh toán: ${totalAmount.toLocaleString('vi-VN')} đ*\n`;
                 zaloText += `🕒 Thời gian: ${orderDate}`;
 
-                const zaloUrl = `https://zalo.me/${SHOP_ZALO_PHONE}`;
-
                 navigator.clipboard.writeText(zaloText).then(() => {
-                    alert(`Đã copy nội dung đơn hàng (${orderCode}, tổng ${totalAmount.toLocaleString('vi-VN')} đ) vào bộ nhớ tạm!\nNhấn OK để mở Zalo và dán gửi shop.`);
-                    window.open(zaloUrl, '_blank');
+                    alert('Đã copy nội dung đơn hàng vào bộ nhớ tạm!\nĐang mở Zalo...');
+                    window.open('https://zalo.me/', '_blank');
                 }).catch(() => {
                     prompt('Vui lòng copy nội dung đơn hàng dưới đây để gửi qua Zalo:', zaloText);
-                    window.open(zaloUrl, '_blank');
+                    window.open('https://zalo.me/', '_blank');
                 });
             } else {
                 showSuccessModal(newOrder);
