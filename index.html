@@ -1699,16 +1699,14 @@
             return {
                 id: row.id,
                 code: row.code,
-                date: row.created_at
-                    ? new Date(row.created_at).toLocaleString('vi-VN')
-                    : (row.date || ''),
+                date: row.order_date
+                    || (row.created_at ? new Date(row.created_at).toLocaleString('vi-VN') : (row.date || '')),
                 customer: row.customer || {
                     name: row.customer_name || '',
                     phone: row.customer_phone || '',
                     address: row.customer_address || '',
                     note: row.customer_note || ''
                 },
-                userId: row.user_id || null,
                 buyerEmail: row.buyer_email || null,
                 items: Array.isArray(row.items) ? row.items : [],
                 total: Number(row.total) || 0,
@@ -2507,7 +2505,7 @@
             const { data, error } = await supabaseClient
                 .from('orders')
                 .select('*')
-                .order('created_at', { ascending: false });
+                .order('id', { ascending: false });
 
             if (error) {
                 ordersAdminTableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #991b1b; padding: 2rem;">Lỗi tải đơn hàng: ${escapeHtml(error.message)}</td></tr>`;
@@ -2946,7 +2944,6 @@
             const orderCode = 'DKD-' + Math.floor(100000 + Math.random() * 900000);
             const orderDate = new Date().toLocaleString('vi-VN');
             const buyerEmail = (currentUser && currentUser.role === 'buyer') ? currentUser.email : null;
-            const userId = (currentUser && currentUser.id) ? currentUser.id : null;
             const orderItems = cart.map(item => ({ ...item }));
 
             const zaloUrl = `https://zalo.me/${SHOP_ZALO_PHONE}`;
@@ -2958,12 +2955,9 @@
             try {
                 const orderPayload = {
                     code: orderCode,
-                    user_id: userId,
+                    order_date: orderDate,
+                    customer: { name, phone, address, note },
                     buyer_email: buyerEmail,
-                    customer_name: name,
-                    customer_phone: phone,
-                    customer_address: address,
-                    customer_note: note,
                     items: orderItems,
                     total: totalAmount,
                     status: 'Chờ xác nhận'
@@ -3097,8 +3091,8 @@
             const { data, error } = await supabaseClient
                 .from('orders')
                 .select('*')
-                .or(`user_id.eq."${currentUser.id}",buyer_email.eq."${currentUser.email}"`)
-                .order('created_at', { ascending: false });
+                .eq('buyer_email', currentUser.email)
+                .order('id', { ascending: false });
 
             if (error) {
                 historyModalBody.innerHTML = `<p style="text-align: center; color: #991b1b; padding: 2rem;">Lỗi tải đơn hàng: ${escapeHtml(error.message)}</p>`;
