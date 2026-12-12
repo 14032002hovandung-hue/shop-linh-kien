@@ -1010,13 +1010,13 @@
             <button class="filter-btn active" data-category="all">Tất cả</button>
             <button class="filter-btn" data-category="resistor_capacitor">Điện trở & Tụ điện</button>
             <button class="filter-btn" data-category="transistor_mosfet">Transistor & MOSFET</button>
-            <button class="filter-btn" data-category="ic_mcu">IC & Vi điều khiển (Arduino/ESP32)</button>
-            <button class="filter-btn" data-category="sensor_module">Cảm biến & Module</button>
-            <button class="filter-btn" data-category="tool_meter">Dụng cụ & Đồng hồ đo</button>
+            <button class="filter-btn" data-category="diode_bridge">Diode & Cầu chỉnh lưu</button>
+            <button class="filter-btn" data-category="ic_mcu">IC & Vi điều khiển</button>
+            <button class="filter-btn" data-category="sensor_module">Cảm biến & Phụ kiện</button>
         </div>
 
         <main class="main-container">
-            <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Danh Sách Linh Kiện</h2>
+            <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Danh Sách Linh Kiện (40 Sản Phẩm)</h2>
             <div class="product-grid" id="productGrid">
                 <!-- Products will be rendered here by JS -->
             </div>
@@ -1036,7 +1036,7 @@
                         <input type="hidden" id="editOriginalId">
                         <div class="form-group">
                             <label>Mã linh kiện (ID) *</label>
-                            <input type="text" id="prodId" required placeholder="VD: LK015">
+                            <input type="text" id="prodId" required placeholder="VD: LK040">
                         </div>
                         <div class="form-group">
                             <label>Tên linh kiện *</label>
@@ -1047,9 +1047,9 @@
                             <select id="prodCategory" required>
                                 <option value="resistor_capacitor">Điện trở & Tụ điện</option>
                                 <option value="transistor_mosfet">Transistor & MOSFET</option>
-                                <option value="ic_mcu">IC & Vi điều khiển (Arduino/ESP32)</option>
-                                <option value="sensor_module">Cảm biến & Module</option>
-                                <option value="tool_meter">Dụng cụ & Đồng hồ đo</option>
+                                <option value="diode_bridge">Diode & Cầu chỉnh lưu</option>
+                                <option value="ic_mcu">IC & Vi điều khiển</option>
+                                <option value="sensor_module">Cảm biến & Phụ kiện</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -1089,7 +1089,7 @@
                 <div class="admin-table-container">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
                         <h3 style="font-size: 1.1rem; font-weight: 700;">Danh Sách Sản Phẩm Hiện Tại</h3>
-                        <button class="btn-sm btn-delete" id="resetDefaultsBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-rotate-right"></i> Khôi phục danh sách mặc định</button>
+                        <button class="btn-sm btn-delete" id="resetDefaultsBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-rotate-right"></i> Khôi phục danh sách mặc định (40 SP)</button>
                     </div>
                     <table class="admin-table">
                         <thead>
@@ -1299,239 +1299,216 @@
     </div>
 
     <script>
-        // Danh sách 14 linh kiện điện tử mẫu mặc định
+        // Danh sách 40 linh kiện điện tử phổ biến chia đều các danh mục
         const defaultProducts = [
+            // --- 1. Điện trở & Tụ điện (resistor_capacitor) ---
             {
-                id: 'LK001',
-                name: 'Arduino Uno R3 ATmega328P',
-                category: 'ic_mcu',
-                price: 145000,
-                inStock: true,
-                icon: 'fa-microchip',
-                image: '',
-                summary: 'Vi điều khiển ATmega328P, điện áp 5V, 14 chân digital I/O.',
-                details: {
-                    'Vi điều khiển': 'ATmega328P',
-                    'Điện áp hoạt động': '5V DC',
-                    'Dòng DC mỗi chân I/O': '20 mA',
-                    'Bộ nhớ Flash': '32 KB',
-                    'SRAM / EEPROM': '2 KB / 1 KB',
-                    'Tần số thạch anh': '16 MHz'
-                }
+                id: 'LK001', name: 'Túi 100 Điện trở vạch 1/4W 100Ω', category: 'resistor_capacitor', price: 15000, inStock: true, image: '',
+                summary: 'Công suất 1/4W, sai số 1%, giá trị 100 Ohm thông dụng.',
+                details: { 'Công suất': '1/4W', 'Sai số': '±1%', 'Số lượng': '100 con', 'Giá trị': '100 Ohm' }
             },
             {
-                id: 'LK002',
-                name: 'ESP32 NodeMCU Wifi Bluetooth',
-                category: 'ic_mcu',
-                price: 85000,
-                inStock: true,
-                icon: 'fa-wifi',
-                image: '',
-                summary: 'Chip ESP-WROOM-32, Wifi + BLE, hỗ trợ IoT mạnh mẽ.',
-                details: {
-                    'Chip xử lý': 'ESP-WROOM-32 Dual-core Tensilica LX6',
-                    'Kết nối': 'Wi-Fi 802.11 b/g/n & Bluetooth v4.2',
-                    'Điện áp hoạt động': '3.3V',
-                    'Bộ nhớ Flash': '4MB',
-                    'Giao tiếp': 'UART, SPI, I2C, PWM, ADC, DAC'
-                }
+                id: 'LK002', name: 'Túi 100 Điện trở vạch 1/4W 1kΩ', category: 'resistor_capacitor', price: 15000, inStock: true, image: '',
+                summary: 'Công suất 1/4W, sai số 1%, giá trị 1k Ohm phổ biến nhất.',
+                details: { 'Công suất': '1/4W', 'Sai số': '±1%', 'Số lượng': '100 con', 'Giá trị': '1 kOhm' }
             },
             {
-                id: 'LK003',
-                name: 'Cảm biến nhiệt độ độ ẩm DHT11',
-                category: 'sensor_module',
-                price: 25000,
-                inStock: true,
-                icon: 'fa-temperature-half',
-                image: '',
-                summary: 'Đo nhiệt độ (0-50°C) và độ ẩm (20-90% RH).',
-                details: {
-                    'Điện áp nguồn': '3.3V - 5V DC',
-                    'Dải đo độ ẩm': '20% - 90% RH',
-                    'Dải đo nhiệt độ': '0°C - 50°C',
-                    'Giao tiếp': 'Digital 1 dây'
-                }
+                id: 'LK003', name: 'Túi 100 Điện trở vạch 1/4W 4.7kΩ', category: 'resistor_capacitor', price: 15000, inStock: true, image: '',
+                summary: 'Công suất 1/4W, chuyên dùng kéo mức logic pull-up/pull-down.',
+                details: { 'Công suất': '1/4W', 'Sai số': '±1%', 'Số lượng': '100 con', 'Giá trị': '4.7 kOhm' }
             },
             {
-                id: 'LK004',
-                name: 'Cảm biến siêu âm khoảng cách HC-SR04',
-                category: 'sensor_module',
-                price: 30000,
-                inStock: true,
-                icon: 'fa-ruler-combined',
-                image: '',
-                summary: 'Đo khoảng cách từ 2cm đến 400cm, độ chính xác cao.',
-                details: {
-                    'Điện áp hoạt động': '5V DC',
-                    'Dòng tiêu thụ': '< 15mA',
-                    'Góc quét': '< 15 độ',
-                    'Khoảng cách tối ưu': '2cm - 400cm'
-                }
+                id: 'LK004', name: 'Túi 100 Điện trở vạch 1/4W 10kΩ', category: 'resistor_capacitor', price: 15000, inStock: true, image: '',
+                summary: 'Công suất 1/4W, dùng trong phân áp, định bias transistor.',
+                details: { 'Công suất': '1/4W', 'Sai số': '±1%', 'Số lượng': '100 con', 'Giá trị': '10 kOhm' }
             },
             {
-                id: 'LK005',
-                name: 'Module Relay 4 kênh 5V kích mức thấp',
-                category: 'sensor_module',
-                price: 50000,
-                inStock: true,
-                icon: 'fa-toggle-on',
-                image: '',
-                summary: 'Điều khiển thiết bị công suất cao, cách ly optocoupler.',
-                details: {
-                    'Điện áp kích': '5V DC (Active Low)',
-                    'Khả năng đóng cắt tải': 'AC 250V/10A hoặc DC 30V/10A',
-                    'Cách ly quang': 'Có',
-                    'Số kênh': '4 Relay độc lập'
-                }
+                id: 'LK005', name: 'Túi 100 Điện trở vạch 1/4W 100kΩ', category: 'resistor_capacitor', price: 15000, inStock: true, image: '',
+                summary: 'Công suất 1/4W, dùng cho mạch dao động, mạch phản hồi.',
+                details: { 'Công suất': '1/4W', 'Sai số': '±1%', 'Số lượng': '100 con', 'Giá trị': '100 kOhm' }
             },
             {
-                id: 'LK006',
-                name: 'Transistor công suất TIP41C NPN',
-                category: 'transistor_mosfet',
-                price: 6000,
-                inStock: true,
-                icon: 'fa-bolt',
-                image: '',
-                summary: 'Dòng điện cực góp 6A, điện áp 100V, vỏ TO-220.',
-                details: {
-                    'Loại Transistor': 'NPN',
-                    'Điện áp VCEO tối đa': '100V',
-                    'Dòng điện cực góp IC': '6A',
-                    'Công suất tiêu tán': '65W',
-                    'Kiểu chân': 'TO-220'
-                }
+                id: 'LK006', name: 'Biến trở tinh chỉnh cắm dọc 10kΩ', category: 'resistor_capacitor', price: 3000, inStock: true, image: '',
+                summary: 'Biến trở xoay chỉnh nhạy, điều chỉnh điện áp/tín hiệu.',
+                details: { 'Loại': 'Biến trở than 3 chân', 'Giá trị': '10k Ohm', 'Kiểu chân': 'Cắm dọc PCB' }
             },
             {
-                id: 'LK007',
-                name: 'Transistor khuếch đại C1815 NPN',
-                category: 'transistor_mosfet',
-                price: 1000,
-                inStock: true,
-                icon: 'fa-bolt',
-                image: '',
-                summary: 'Dòng điện 150mA, tần số cao, vỏ TO-92.',
-                details: {
-                    'Loại Transistor': 'NPN',
-                    'Điện áp VCEO': '50V',
-                    'Dòng điện cực góp IC': '150mA',
-                    'Hệ số khuếch đại hFE': '70 - 700',
-                    'Kiểu chân': 'TO-92'
-                }
+                id: 'LK007', name: 'Tụ gốm cao tần 104 (0.1uF)', category: 'resistor_capacitor', price: 500, inStock: true, image: '',
+                summary: 'Tụ gốm lọc nhiễu cao tần nguồn VCC, định mức 50V.',
+                details: { 'Điện dung': '100nF (104)', 'Điện áp': '50V', 'Loại': 'Tụ gốm đĩa' }
             },
             {
-                id: 'LK008',
-                name: 'MOSFET IRFZ44N N-Channel 49A 55V',
-                category: 'transistor_mosfet',
-                price: 12000,
-                inStock: true,
-                icon: 'fa-microchip',
-                image: '',
-                summary: 'Dòng 49A, điện áp 55V, chuyên ứng dụng PWM động cơ.',
-                details: {
-                    'Loại MOSFET': 'N-Channel',
-                    'Điện áp VDSS': '55V',
-                    'Dòng liên tục ID': '49A',
-                    'Điện trở RDS(on)': '17.5 mΩ',
-                    'Kiểu chân': 'TO-220AB'
-                }
+                id: 'LK008', name: 'Tụ hóa 100uF 25V', category: 'resistor_capacitor', price: 1000, inStock: true, image: '',
+                summary: 'Tụ lọc nguồn DC, chịu nhiệt 105°C, kích thước nhỏ gọn.',
+                details: { 'Điện dung': '100 uF', 'Điện áp': '25V', 'Nhiệt độ': '105°C' }
             },
             {
-                id: 'LK009',
-                name: 'IC ổn áp tuyến tính LM7805 5V',
-                category: 'ic_mcu',
-                price: 5000,
-                inStock: true,
-                icon: 'fa-car-battery',
-                image: '',
+                id: 'LK009', name: 'Tụ hóa lọc nguồn 470uF 50V', category: 'resistor_capacitor', price: 2500, inStock: true, image: '',
+                summary: 'Lọc nguồn ngõ ra Adapter, mạch nguồn xung ổn định.',
+                details: { 'Điện dung': '470 uF', 'Điện áp': '50V', 'Ứng dụng': 'Lọc nguồn DC' }
+            },
+            {
+                id: 'LK010', name: 'Tụ đề / Tụ chạy quạt motor 2uF - 450VAC', category: 'resistor_capacitor', price: 18000, inStock: true, image: '',
+                summary: 'Chuyên dùng cho quạt máy, motor điện xoay chiều AC.',
+                details: { 'Điện dung': '2 uF', 'Điện áp': '450V AC', 'Tiêu chuẩn': 'CBB61' }
+            },
+
+            // --- 2. Transistor & MOSFET (transistor_mosfet) ---
+            {
+                id: 'LK011', name: 'Transistor C1815 NPN (Túi 10 con)', category: 'transistor_mosfet', price: 5000, inStock: true, image: '',
+                summary: 'Transistor tín hiệu nhỏ NPN, vỏ TO-92 thông dụng.',
+                details: { 'Loại': 'NPN', 'VCEO': '50V', 'IC': '150mA', 'Vỏ': 'TO-92' }
+            },
+            {
+                id: 'LK012', name: 'Transistor A1015 PNP (Túi 10 con)', category: 'transistor_mosfet', price: 5000, inStock: true, image: '',
+                summary: 'Transistor tín hiệu nhỏ PNP bổ trợ cho C1815.',
+                details: { 'Loại': 'PNP', 'VCEO': '-50V', 'IC': '-150mA', 'Vỏ': 'TO-92' }
+            },
+            {
+                id: 'LK013', name: 'Transistor S8050 NPN (Túi 10 con)', category: 'transistor_mosfet', price: 6000, inStock: true, image: '',
+                summary: 'Transistor khuyếch đại dòng trung bình, tần số cao.',
+                details: { 'Loại': 'NPN', 'VCEO': '25V', 'IC': '700mA', 'Vỏ': 'TO-92' }
+            },
+            {
+                id: 'LK014', name: 'Transistor S8550 PNP (Túi 10 con)', category: 'transistor_mosfet', price: 6000, inStock: true, image: '',
+                summary: 'Transistor PNP dòng 700mA, dùng trong mạch đẩy kéo audio.',
+                details: { 'Loại': 'PNP', 'VCEO': '-25V', 'IC': '-700mA', 'Vỏ': 'TO-92' }
+            },
+            {
+                id: 'LK015', name: 'Transistor công suất TIP41C NPN', category: 'transistor_mosfet', price: 6000, inStock: true, image: '',
+                summary: 'Dòng cực góp 6A, điện áp 100V, vỏ TO-220 tản nhiệt tốt.',
+                details: { 'Loại': 'NPN', 'VCEO': '100V', 'IC': '6A', 'Vỏ': 'TO-220' }
+            },
+            {
+                id: 'LK016', name: 'Transistor công suất TIP42C PNP', category: 'transistor_mosfet', price: 6500, inStock: true, image: '',
+                summary: 'Cặp bổ trợ PNP của TIP41C trong mạch khuếch đại âm thanh.',
+                details: { 'Loại': 'PNP', 'VCEO': '-100V', 'IC': '-6A', 'Vỏ': 'TO-220' }
+            },
+            {
+                id: 'LK017', name: 'MOSFET IRF540N N-Channel 33A 100V', category: 'transistor_mosfet', price: 10000, inStock: true, image: '',
+                summary: 'Chuyên ứng dụng đóng cắt nguồn DC, điều khiển tốc độ PWM.',
+                details: { 'Loại': 'N-Channel', 'VDSS': '100V', 'ID': '33A', 'RDS(on)': '44 mΩ' }
+            },
+            {
+                id: 'LK018', name: 'MOSFET IRFZ44N N-Channel 49A 55V', category: 'transistor_mosfet', price: 12000, inStock: true, image: '',
+                summary: 'Độ bền cao, dòng chịu tải lớn cho mạch điều khiển động cơ.',
+                details: { 'Loại': 'N-Channel', 'VDSS': '55V', 'ID': '49A', 'RDS(on)': '17.5 mΩ' }
+            },
+            {
+                id: 'LK019', name: 'Transistor công suất D13009K (NPN)', category: 'transistor_mosfet', price: 15000, inStock: true, image: '',
+                summary: 'Chuyên dùng sửa chữa nguồn máy tính ATX, bếp từ, chấn lưu.',
+                details: { 'Loại': 'NPN High Voltage', 'VCBO': '700V', 'IC': '12A', 'Vỏ': 'TO-3P' }
+            },
+
+            // --- 3. Diode & Cầu chỉnh lưu (diode_bridge) ---
+            {
+                id: 'LK020', name: 'Diode nắn điện 1N4007 (Túi 10 con)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
+                summary: 'Dòng điện 1A, điện áp ngược 1000V, thông dụng nhất.',
+                details: { 'Dòng IF': '1A', 'Điện áp VRRM': '1000V', 'Vỏ': 'DO-41' }
+            },
+            {
+                id: 'LK021', name: 'Diode xung tốc độ cao 1N4148 (Túi 20 con)', category: 'diode_bridge', price: 5000, inStock: true, image: '',
+                summary: 'Diode chuyển mạch tốc độ cao, bảo vệ logic.',
+                details: { 'Dòng IF': '150mA', 'Thời gian hồi phục': '4ns', 'Vỏ': 'DO-35' }
+            },
+            {
+                id: 'LK022', name: 'Diode Schottky 1N5819 1A 40V', category: 'diode_bridge', price: 2000, inStock: true, image: '',
+                summary: 'Độ sụt áp thấp, chuyên dùng mạch nguồn xung hiệu suất cao.',
+                details: { 'Dòng IF': '1A', 'VRRM': '40V', 'Độ sụt áp VF': '0.6V' }
+            },
+            {
+                id: 'LK023', name: 'Cầu chỉnh lưu KBP206 (2A 600V)', category: 'diode_bridge', price: 5000, inStock: true, image: '',
+                summary: 'Chuyển đổi nguồn AC xoay chiều thành DC một chiều.',
+                details: { 'Dòng IO': '2A', 'VRRM': '600V', 'Kiểu chân': 'Inline 4 chân' }
+            },
+            {
+                id: 'LK024', name: 'Cầu chỉnh lưu KBPC5010 (50A 1000V)', category: 'diode_bridge', price: 35000, inStock: true, image: '',
+                summary: 'Cầu diode công suất lớn cho máy hàn, nguồn biến áp nặng.',
+                details: { 'Dòng IO': '50A', 'VRRM': '1000V', 'Vỏ': 'Kim loại tản nhiệt' }
+            },
+            {
+                id: 'LK025', name: 'Diode Zener ổn áp 5.1V 1W (Túi 5 con)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
+                summary: 'Ghim điện áp ổn định mức 5.1V bảo vệ mạch điện.',
+                details: { 'Điện áp Zener': '5.1V', 'Công suất': '1W', 'Vỏ': 'DO-41' }
+            },
+            {
+                id: 'LK026', name: 'Diode Zener ổn áp 12V 1W (Túi 5 con)', category: 'diode_bridge', price: 4000, inStock: true, image: '',
+                summary: 'Ghim điện áp 12V cho các mạch điều khiển relay, driver.',
+                details: { 'Điện áp Zener': '12V', 'Công suất': '1W', 'Vỏ': 'DO-41' }
+            },
+
+            // --- 4. IC & Vi điều khiển (ic_mcu) ---
+            {
+                id: 'LK027', name: 'IC tạo xung Timer NE555 DIP-8', category: 'ic_mcu', price: 4000, inStock: true, image: '',
+                summary: 'IC tạo xung đa hài, mạch trễ thời gian huyền thoại.',
+                details: { 'Điện áp': '4.5V - 16V', 'Dòng ngõ ra': '200mA', 'Vỏ': 'DIP-8' }
+            },
+            {
+                id: 'LK028', name: 'IC khuếch đại thuật toán LM358', category: 'ic_mcu', price: 5000, inStock: true, image: '',
+                summary: 'Op-Amp kép hoạt động với nguồn đơn hoặc nguồn đôi.',
+                details: { 'Loại': 'Dual Op-Amp', 'Nguồn cấp': '3V - 32V', 'Vỏ': 'DIP-8' }
+            },
+            {
+                id: 'LK029', name: 'IC ổn áp tuyến tính LM7805 5V', category: 'ic_mcu', price: 5000, inStock: true, image: '',
                 summary: 'Đầu ra cố định +5V, dòng tối đa 1A bảo vệ quá nhiệt.',
-                details: {
-                    'Điện áp đầu vào': '7V - 35V DC',
-                    'Điện áp đầu ra': '+5V cố định',
-                    'Dòng đầu ra tối đa': '1A',
-                    'Bảo vệ': 'Quá nhiệt / Quá dòng'
-                }
+                details: { 'Ngõ vào': '7V - 35V', 'Ngõ ra': '+5V cố định', 'Dòng': '1A' }
             },
             {
-                id: 'LK010',
-                name: 'IC tạo xung Timer 555 DIP-8',
-                category: 'ic_mcu',
-                price: 4000,
-                inStock: true,
-                icon: 'fa-stopwatch',
-                image: '',
-                summary: 'Tạo xung dao động, mạch trễ thời gian huyền thoại.',
-                details: {
-                    'Điện áp hoạt động': '4.5V - 16V DC',
-                    'Dòng đầu ra': 'Lên đến 200mA',
-                    'Chế độ hoạt động': 'Astable, Monostable',
-                    'Kiểu chân': 'DIP-8'
-                }
+                id: 'LK030', name: 'IC ổn áp tuyến tính LM7812 12V', category: 'ic_mcu', price: 6000, inStock: true, image: '',
+                summary: 'Đầu ra cố định +12V cho mạch nguồn âm thanh, thiết bị công nghiệp.',
+                details: { 'Ngõ vào': '14V - 35V', 'Ngõ ra': '+12V cố định', 'Dòng': '1A' }
             },
             {
-                id: 'LK011',
-                name: 'Túi 100 Điện trở vạch 1/4W đủ giá trị',
-                category: 'resistor_capacitor',
-                price: 15000,
-                inStock: true,
-                icon: 'fa-wave-square',
-                image: '',
-                summary: 'Sai số 1%, đa dạng giá trị từ 10Ω đến 1MΩ.',
-                details: {
-                    'Công suất': '1/4W',
-                    'Sai số': '±1% (Metal Film)',
-                    'Số lượng': '100 con / túi',
-                    'Dải giá trị': '10 Ohm đến 1 MegaOhm'
-                }
+                id: 'LK031', name: 'Optocoupler quang PC817 (Túi 5 con)', category: 'ic_mcu', price: 6000, inStock: true, image: '',
+                summary: 'Cách ly quang giữa mạch điều khiển và mạch lực.',
+                details: { 'Tỷ số truyền dòng CTR': '50% - 600%', 'Cách ly': '5kV', 'Vỏ': 'DIP-4' }
             },
             {
-                id: 'LK012',
-                name: 'Bộ Tụ điện hóa & Tụ gốm lọc nguồn',
-                category: 'resistor_capacitor',
-                price: 20000,
-                inStock: true,
-                icon: 'fa-battery-half',
-                image: '',
-                summary: 'Bộ tụ đa dạng điện áp 16V-50V, điện dung 10uF - 470uF.',
-                details: {
-                    'Loại tụ': 'Tụ hóa lọc nguồn & Tụ gốm cao tần',
-                    'Điện áp định mức': '16V, 25V, 50V',
-                    'Dải điện dung': '10µF đến 470µF',
-                    'Ứng dụng': 'Lọc nhiễu nguồn'
-                }
+                id: 'LK032', name: 'IC nguồn xung VIPer22A DIP-8', category: 'ic_mcu', price: 12000, inStock: true, image: '',
+                summary: 'IC PWM tích hợp MOSFET công suất chuyên sửa nguồn adaptor.',
+                details: { 'Tần số': '60 kHz', 'Công suất': '12W - 20W', 'Vỏ': 'DIP-8' }
             },
             {
-                id: 'LK013',
-                name: 'Đồng hồ vạn năng số DT830B',
-                category: 'tool_meter',
-                price: 65000,
-                inStock: true,
-                icon: 'fa-gauge-high',
-                image: '',
-                summary: 'Đo điện áp DC/AC, dòng điện, điện trở, kiểm tra diode.',
-                details: {
-                    'Điện áp DC Max': '1000V',
-                    'Điện áp AC Max': '750V',
-                    'Dòng điện DC Max': '10A',
-                    'Đo điện trở': 'Đến 2000KΩ',
-                    'Tính năng khác': 'Kiểm tra Diode, Transistor hFE'
-                }
+                id: 'LK033', name: 'Arduino Uno R3 ATmega328P', category: 'ic_mcu', price: 145000, inStock: true, image: '',
+                summary: 'Vi điều khiển ATmega328P, điện áp 5V, 14 chân digital I/O.',
+                details: { 'Chip': 'ATmega328P', 'Flash': '32 KB', 'Tần số': '16 MHz', 'Giao tiếp': 'USB to UART' }
             },
             {
-                id: 'LK014',
-                name: 'Mỏ hàn điện tử chỉnh nhiệt 60W',
-                category: 'tool_meter',
-                price: 120000,
-                inStock: false,
-                icon: 'fa-screwdriver-wrench',
-                image: '',
-                summary: 'Công suất 60W, núm chỉnh nhiệt độ từ 200-450°C.',
-                details: {
-                    'Công suất': '60W',
-                    'Dải nhiệt độ': '200°C - 450°C',
-                    'Điện áp': '220V AC',
-                    'Lõi gia nhiệt': 'Ceramic cao cấp',
-                    'Tình trạng': 'Tạm hết hàng'
-                }
+                id: 'LK034', name: 'ESP32 NodeMCU Wifi Bluetooth IoT', category: 'ic_mcu', price: 85000, inStock: true, image: '',
+                summary: 'Chip ESP-WROOM-32 Dual-core, Wifi + BLE hỗ trợ IoT mạnh mẽ.',
+                details: { 'Chip': 'ESP32 Dual-core', 'Kết nối': 'Wi-Fi & Bluetooth BLE', 'Flash': '4MB' }
+            },
+
+            // --- 5. Cảm biến & Phụ kiện (sensor_module) ---
+            {
+                id: 'LK035', name: 'Cảm biến nhiệt độ chống nước DS18B20', category: 'sensor_module', price: 35000, inStock: true, image: '',
+                summary: 'Giao tiếp 1-Wire, đo nhiệt độ chính xác từ -55°C đến +125°C.',
+                details: { 'Giao tiếp': '1-Wire Digital', 'Sai số': '±0.5°C', 'Đầu dò': 'Inox chống nước' }
+            },
+            {
+                id: 'LK036', name: 'Cảm biến dòng điện ACS712 30A', category: 'sensor_module', price: 45000, inStock: true, image: '',
+                summary: 'Đo dòng điện AC/DC tối đa 30A dựa trên hiệu ứng Hall.',
+                details: { 'Ngõ ra': 'Analog', 'Dải đo': '±30A', 'Độ nhạy': '66 mV/A' }
+            },
+            {
+                id: 'LK037', name: 'Module Relay 1 kênh 5V kích mức cao/thấp', category: 'sensor_module', price: 18000, inStock: true, image: '',
+                summary: 'Đóng cắt tải AC/DC 250V/10A có cách ly quang bảo vệ.',
+                details: { 'Điện áp kích': '5V DC', 'Tải max': '250V/10A AC hoặc 30V/10A DC' }
+            },
+            {
+                id: 'LK038', name: 'Hộp cầu chì ống kính thủy tinh kèm dây', category: 'sensor_module', price: 8000, inStock: true, image: '',
+                summary: 'Bảo vệ quá dòng cho thiết bị điện tử, ô tô, nguồn DC.',
+                details: { 'Loại': 'Cầu chì ống 5x20mm', 'Dòng định mức': '10A' }
+            },
+            {
+                id: 'LK039', name: 'Cuộn thiếc hàn điện tử chuyên dụng 50g', category: 'sensor_module', price: 25000, inStock: true, image: '',
+                summary: 'Thiếc pha chì tỷ lệ 63/37 có lõi nhựa thông dễ bám dính.',
+                details: { 'Trọng lượng': '50 gram', 'Đường kính': '0.8mm', 'Đặc tính': 'Nóng chảy nhanh' }
+            },
+            {
+                id: 'LK040', name: 'Hộp nhựa thông hàn mạch tinh khiết', category: 'sensor_module', price: 10000, inStock: true, image: '',
+                summary: 'Hỗ trợ làm sạch bề mặt đồng, giúp mối hàn sáng bóng.',
+                details: { 'Trọng lượng': '20g', 'Ứng dụng': 'Tẩy oxy hóa mối hàn điện tử' }
             }
         ];
 
@@ -1902,6 +1879,13 @@
                             <line x1="63" y1="65" x2="63" y2="85" stroke="#64748b" stroke-width="5"/>
                             <circle cx="50" cy="35" r="5" fill="#94a3b8"/>
                         </svg>`;
+                case 'diode_bridge':
+                    return `
+                        <svg viewBox="0 0 100 100" width="65" height="65" fill="none" stroke="#dc2626" stroke-width="3">
+                            <polygon points="50,15 85,50 50,85 15,50" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+                            <line x1="30" y1="50" x2="70" y2="50" stroke="#dc2626" stroke-width="4"/>
+                            <polyline points="55,38 70,50 55,62" fill="none" stroke="#dc2626" stroke-width="4"/>
+                        </svg>`;
                 case 'ic_mcu':
                     return `
                         <svg viewBox="0 0 100 100" width="65" height="65" fill="none" stroke="#1e293b" stroke-width="3">
@@ -1921,14 +1905,6 @@
                             <circle cx="50" cy="50" r="14" fill="#047857" stroke="#ffffff" stroke-width="2"/>
                             <line x1="12" y1="50" x2="22" y2="50" stroke="#64748b" stroke-width="4"/>
                             <line x1="78" y1="50" x2="88" y2="50" stroke="#64748b" stroke-width="4"/>
-                        </svg>`;
-                case 'tool_meter':
-                    return `
-                        <svg viewBox="0 0 100 100" width="65" height="65" fill="none" stroke="#d97706" stroke-width="3">
-                            <rect x="25" y="12" width="50" height="76" rx="8" fill="#f59e0b"/>
-                            <rect x="33" y="22" width="34" height="24" rx="2" fill="#fef3c7"/>
-                            <circle cx="50" cy="66" r="10" fill="#1e293b"/>
-                            <line x1="50" y1="66" x2="56" y2="60" stroke="#ffffff" stroke-width="2"/>
                         </svg>`;
                 default:
                     return `
@@ -2095,9 +2071,9 @@
                 const categoryNames = {
                     'resistor_capacitor': 'Điện trở & Tụ điện',
                     'transistor_mosfet': 'Transistor & MOSFET',
+                    'diode_bridge': 'Diode & Cầu chỉnh lưu',
                     'ic_mcu': 'IC & Vi điều khiển',
-                    'sensor_module': 'Cảm biến & Module',
-                    'tool_meter': 'Dụng cụ & Đồng hồ đo'
+                    'sensor_module': 'Cảm biến & Phụ kiện'
                 };
                 const catName = categoryNames[p.category] || p.category;
                 const stockText = p.inStock ? '<span style="color: #065f46; font-weight: 600;">Còn hàng</span>' : '<span style="color: #991b1b; font-weight: 600;">Hết hàng</span>';
@@ -2305,11 +2281,11 @@
         }
 
         resetDefaultsBtn.addEventListener('click', () => {
-            if (confirm('Bạn có muốn khôi phục lại danh sách 14 linh kiện mặc định ban đầu không?')) {
+            if (confirm('Bạn có muốn khôi phục lại danh sách 40 linh kiện mặc định ban đầu không?')) {
                 products = JSON.parse(JSON.stringify(defaultProducts));
                 saveProductsToStorage();
                 renderAdminTable();
-                alert('Đã khôi phục danh sách mặc định thành công!');
+                alert('Đã khôi phục danh sách mặc định 40 sản phẩm thành công!');
             }
         });
 
@@ -2522,7 +2498,6 @@
             if (currentUser && currentUser.role === 'buyer') {
                 myOrders = allOrders.filter(o => o.buyerEmail === currentUser.email);
             } else {
-                // Nếu chưa đăng nhập buyer, có thể thông báo hoặc hiển thị trống
                 myOrders = [];
             }
 
