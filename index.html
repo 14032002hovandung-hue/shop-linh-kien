@@ -925,6 +925,22 @@
             border-bottom: 2px solid var(--primary-color);
         }
 
+        .forgot-link-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+            align-self: flex-end;
+            text-decoration: underline;
+        }
+
+        .forgot-link-btn:hover {
+            color: var(--primary-dark);
+        }
+
         .quick-fill-box {
             background: #eff6ff;
             border: 1px solid #bfdbfe;
@@ -1186,7 +1202,8 @@
                             <label for="buyerPassword">Mật khẩu</label>
                             <input type="password" id="buyerPassword" required placeholder="******">
                         </div>
-                        <button type="submit" class="btn-buy" id="buyerSubmitBtn" style="margin-top: 0.5rem;">Đăng nhập Người mua</button>
+                        <button type="button" class="forgot-link-btn" id="buyerForgotBtn">Quên mật khẩu?</button>
+                        <button type="submit" class="btn-buy" id="buyerSubmitBtn" style="margin-top: 0.25rem;">Đăng nhập Người mua</button>
                     </form>
                 </div>
 
@@ -1207,13 +1224,53 @@
                             <label for="sellerPassword">Mật khẩu Quản trị</label>
                             <input type="password" id="sellerPassword" required placeholder="******">
                         </div>
-                        <button type="submit" class="btn-buy" id="sellerSubmitBtn" style="margin-top: 0.5rem; background-color: #0f172a;">Đăng nhập Người bán</button>
+                        <button type="button" class="forgot-link-btn" id="sellerForgotBtn">Quên mật khẩu?</button>
+                        <button type="submit" class="btn-buy" id="sellerSubmitBtn" style="margin-top: 0.25rem; background-color: #0f172a;">Đăng nhập Người bán</button>
+                    </form>
+                </div>
+
+                <!-- FORGOT PASSWORD FORM -->
+                <div id="forgotPasswordSection" style="display: none;">
+                    <div class="quick-fill-box">
+                        <p><strong>Khôi phục mật khẩu qua Email</strong></p>
+                        <p>Nhập email đã đăng ký, hệ thống sẽ gửi liên kết đặt lại mật khẩu mới về hộp thư của bạn.</p>
+                    </div>
+                    <form id="forgotPasswordForm" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="form-group">
+                            <label for="forgotEmail">Email tài khoản *</label>
+                            <input type="email" id="forgotEmail" required placeholder="email@example.com">
+                        </div>
+                        <button type="submit" class="btn-buy" id="forgotSubmitBtn">Gửi email đặt lại mật khẩu</button>
+                        <button type="button" class="btn-detail" id="forgotBackBtn">Quay lại đăng nhập</button>
                     </form>
                 </div>
             </div>
             <div class="modal-footer" id="loggedInFooter" style="display: none; justify-content: space-between; align-items: center;">
                 <span id="loggedInUserInfo" style="font-weight: 600; font-size: 0.9rem;"></span>
                 <button type="button" class="btn-delete btn-sm" id="logoutBtn" style="padding: 0.5rem 1rem;">Đăng xuất</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal (mở khi bấm link khôi phục trong email) -->
+    <div class="modal-overlay" id="resetPasswordModal">
+        <div class="modal-content" style="max-width: 430px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fa-solid fa-key"></i> Đặt Lại Mật Khẩu Mới</h3>
+                <button class="modal-close" id="resetCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="resetPasswordForm" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div class="form-group">
+                        <label for="newPassword">Mật khẩu mới (tối thiểu 6 ký tự) *</label>
+                        <input type="password" id="newPassword" required minlength="6" placeholder="******">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Nhập lại mật khẩu mới *</label>
+                        <input type="password" id="confirmNewPassword" required minlength="6" placeholder="******">
+                    </div>
+                    <button type="submit" class="btn-buy" id="resetSubmitBtn" style="margin-top: 0.5rem;">Lưu mật khẩu mới</button>
+                </form>
             </div>
         </div>
     </div>
@@ -1769,6 +1826,19 @@
         const loggedInFooter = document.getElementById('loggedInFooter');
         const loggedInUserInfo = document.getElementById('loggedInUserInfo');
         const logoutBtn = document.getElementById('logoutBtn');
+        const forgotPasswordSection = document.getElementById('forgotPasswordSection');
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        const forgotEmailInput = document.getElementById('forgotEmail');
+        const forgotSubmitBtn = document.getElementById('forgotSubmitBtn');
+        const forgotBackBtn = document.getElementById('forgotBackBtn');
+        const buyerForgotBtn = document.getElementById('buyerForgotBtn');
+        const sellerForgotBtn = document.getElementById('sellerForgotBtn');
+        const resetPasswordModal = document.getElementById('resetPasswordModal');
+        const resetCloseBtn = document.getElementById('resetCloseBtn');
+        const resetPasswordForm = document.getElementById('resetPasswordForm');
+        const newPasswordInput = document.getElementById('newPassword');
+        const confirmNewPasswordInput = document.getElementById('confirmNewPassword');
+        const resetSubmitBtn = document.getElementById('resetSubmitBtn');
 
         // Admin form elements
         const productForm = document.getElementById('productForm');
@@ -1932,6 +2002,7 @@
         }
 
         function openLoginModal() {
+            forgotPasswordSection.style.display = 'none';
             if (currentUser) {
                 const roleLabel = currentUser.role === 'seller' ? 'Người bán' : 'Người mua';
                 loggedInUserInfo.innerHTML = `Xin chào, <strong>${escapeHtml(currentUser.name)}</strong> (${roleLabel})`;
@@ -1946,6 +2017,118 @@
             }
             loginModal.classList.add('open');
         }
+
+        let lastAuthTabBeforeForgot = 'buyer';
+
+        function openForgotPasswordSection(sourceTab) {
+            lastAuthTabBeforeForgot = sourceTab;
+            authRoleTabs.style.display = 'none';
+            buyerSection.style.display = 'none';
+            sellerSection.style.display = 'none';
+            forgotPasswordSection.style.display = 'block';
+            const prefillEmail = sourceTab === 'seller' ? sellerEmail.value.trim() : buyerEmail.value.trim();
+            if (prefillEmail) {
+                forgotEmailInput.value = prefillEmail;
+            }
+            forgotEmailInput.focus();
+        }
+
+        buyerForgotBtn.addEventListener('click', () => openForgotPasswordSection('buyer'));
+        sellerForgotBtn.addEventListener('click', () => openForgotPasswordSection('seller'));
+
+        forgotBackBtn.addEventListener('click', () => {
+            forgotPasswordSection.style.display = 'none';
+            authRoleTabs.style.display = 'flex';
+            if (lastAuthTabBeforeForgot === 'seller') {
+                sellerTabBtn.click();
+            } else {
+                buyerTabBtn.click();
+            }
+        });
+
+        forgotPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = forgotEmailInput.value.trim().toLowerCase();
+            if (!email) {
+                alert('Vui lòng nhập email!');
+                return;
+            }
+
+            forgotSubmitBtn.disabled = true;
+            const oldText = forgotSubmitBtn.textContent;
+            forgotSubmitBtn.textContent = 'Đang gửi email...';
+
+            try {
+                const redirectTo = window.location.origin + window.location.pathname;
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+                if (error) {
+                    alert('Không thể gửi email khôi phục: ' + error.message);
+                    return;
+                }
+                alert(`Đã gửi liên kết đặt lại mật khẩu tới ${email}. Vui lòng kiểm tra hộp thư (kể cả mục Spam) và bấm vào liên kết trong email!`);
+                forgotPasswordForm.reset();
+                forgotBackBtn.click();
+            } finally {
+                forgotSubmitBtn.disabled = false;
+                forgotSubmitBtn.textContent = oldText;
+            }
+        });
+
+        function openResetPasswordModal() {
+            loginModal.classList.remove('open');
+            resetPasswordForm.reset();
+            resetPasswordModal.classList.add('open');
+            newPasswordInput.focus();
+        }
+
+        resetCloseBtn.addEventListener('click', () => resetPasswordModal.classList.remove('open'));
+        resetPasswordModal.addEventListener('click', (e) => {
+            if (e.target === resetPasswordModal) resetPasswordModal.classList.remove('open');
+        });
+
+        resetPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPassword = newPasswordInput.value.trim();
+            const confirmPassword = confirmNewPasswordInput.value.trim();
+
+            if (newPassword.length < 6) {
+                alert('Mật khẩu mới cần tối thiểu 6 ký tự!');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                alert('Mật khẩu nhập lại không khớp!');
+                confirmNewPasswordInput.focus();
+                return;
+            }
+
+            resetSubmitBtn.disabled = true;
+            const oldText = resetSubmitBtn.textContent;
+            resetSubmitBtn.textContent = 'Đang cập nhật...';
+
+            try {
+                const { data, error } = await supabaseClient.auth.updateUser({ password: newPassword });
+                if (error) {
+                    alert('Lỗi đặt lại mật khẩu: ' + error.message);
+                    return;
+                }
+
+                if (data?.user) {
+                    currentUser = await fetchOrCreateProfile(data.user);
+                    updateAuthUI();
+                }
+
+                if (window.location.hash || window.location.search.includes('code=') || window.location.search.includes('type=recovery')) {
+                    window.history.replaceState(null, '', window.location.pathname);
+                }
+
+                resetPasswordModal.classList.remove('open');
+                resetPasswordForm.reset();
+                alert('Đặt lại mật khẩu mới thành công! Bạn đã được đăng nhập với mật khẩu mới.');
+            } finally {
+                resetSubmitBtn.disabled = false;
+                resetSubmitBtn.textContent = oldText;
+            }
+        });
 
         loginCloseBtn.addEventListener('click', () => loginModal.classList.remove('open'));
         loginModal.addEventListener('click', (e) => {
@@ -3231,6 +3414,7 @@
             if (e.key === 'Escape') {
                 closeModal();
                 loginModal.classList.remove('open');
+                resetPasswordModal.classList.remove('open');
                 historyModal.classList.remove('open');
                 successModal.classList.remove('open');
                 cartDrawerOverlay.classList.remove('open');
@@ -3241,15 +3425,15 @@
         async function initApp() {
             updateCartBadge();
 
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session && session.user) {
-                currentUser = await fetchOrCreateProfile(session.user);
-            } else {
-                currentUser = null;
-            }
-            updateAuthUI();
+            let isRecoveryFlow = window.location.hash.includes('type=recovery') ||
+                window.location.search.includes('type=recovery');
 
             supabaseClient.auth.onAuthStateChange(async (event, newSession) => {
+                if (event === 'PASSWORD_RECOVERY') {
+                    isRecoveryFlow = true;
+                    openResetPasswordModal();
+                    return;
+                }
                 if (event === 'SIGNED_OUT' || !newSession?.user) {
                     currentUser = null;
                     updateAuthUI();
@@ -3258,6 +3442,18 @@
                     updateAuthUI();
                 }
             });
+
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session && session.user) {
+                currentUser = await fetchOrCreateProfile(session.user);
+            } else {
+                currentUser = null;
+            }
+            updateAuthUI();
+
+            if (isRecoveryFlow && session?.user) {
+                openResetPasswordModal();
+            }
 
             await loadProducts();
         }
